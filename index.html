@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مختبر المجسمات 3D للتعلم</title>
+  <title>index</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg: #0f172a;
-      --card: rgba(30, 41, 59, 0.9);
+      --card: rgba(30, 41, 59, 0.92);
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
@@ -24,7 +24,7 @@
     @media (prefers-color-scheme: light) {
       :root {
         --bg: #eff6ff;
-        --card: rgba(255, 255, 255, 0.92);
+        --card: rgba(255, 255, 255, 0.94);
         --text: #0f172a;
         --muted: #475569;
         --primary: #0284c7;
@@ -91,33 +91,57 @@
       border-radius: 99px;
     }
 
-    .modes {
+    .games-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .mode-btn {
+    .game-tab {
       background: var(--card);
       border: 2px solid var(--border);
       color: var(--text);
       font-family: inherit;
-      font-weight: 800;
-      font-size: 16px;
-      padding: 12px;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 12px 10px;
       border-radius: 18px;
       cursor: pointer;
       transition: transform 0.15s, background 0.2s, border-color 0.2s;
     }
 
-    .mode-btn:active {
+    .game-tab:active {
       transform: scale(0.96);
     }
 
-    .mode-btn.active {
+    .game-tab.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+    }
+
+    .sub-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .sub-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      border-color: var(--accent);
+      background: rgba(250, 204, 21, 0.18);
     }
 
     .stage-box {
@@ -134,7 +158,7 @@
 
     .canvas-holder {
       width: 100%;
-      height: 290px;
+      height: 280px;
       border-radius: 20px;
       overflow: hidden;
       position: relative;
@@ -154,14 +178,14 @@
     }
 
     .prompt-text {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 900;
       text-align: center;
-      min-height: 34px;
+      min-height: 32px;
     }
 
     .feedback-text {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       min-height: 24px;
       text-align: center;
@@ -189,7 +213,7 @@
       font-family: inherit;
       font-size: 18px;
       font-weight: 900;
-      padding: 14px 10px;
+      padding: 13px 10px;
       border-radius: 18px;
       cursor: pointer;
       display: flex;
@@ -227,12 +251,11 @@
       color: #ffffff;
       border: none;
       font-family: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 99px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
     }
 
     .btn-primary:active {
@@ -245,35 +268,80 @@
       text-align: center;
       font-weight: 700;
     }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .verdict-badge.ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--success);
+      border: 2px solid var(--success);
+    }
+
+    .verdict-badge.bad {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+
+    .btn-mic {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 9px 18px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .btn-mic.listening {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      animation: pulseMic 1s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- الشريط العلوي: العنوان وعدد النجوم -->
     <header class="header">
       <div class="title-box">
-        <span>🧊</span>
-        <span>عالم المجسمات 3D</span>
+        <span>🎮</span>
+        <span>لعبتان 3D للتعلم</span>
       </div>
       <div class="score-pill">⭐ <span id="stars-num">0</span></div>
     </header>
 
-    <!-- أزرار اختيار وضع التعلم أو الاختبار -->
-    <div class="modes">
-      <button class="mode-btn active" id="btn-learn" onclick="switchMode('learn')">📖 تعلّم المجسمات</button>
-      <button class="mode-btn" id="btn-quiz" onclick="switchMode('quiz')">🎯 اختر المجسم</button>
+    <div class="games-bar">
+      <button class="game-tab active" id="tab-shapes" onclick="switchGame('shapes')">🧊 اللعبة 1: المجسمات 3D</button>
+      <button class="game-tab" id="tab-count" onclick="switchGame('count')">🔢 اللعبة 2: العدّ والأرقام 3D</button>
     </div>
 
-    <!-- منطقة العرض ثلاثي الأبعاد والأسئلة -->
+    <div class="sub-bar" id="sub-bar"></div>
+
     <section class="stage-box">
       <div class="canvas-holder" id="canvas-holder">
         <canvas id="scene-canvas"></canvas>
       </div>
 
-      <div class="hint-note">اسحب بإصبعك أو بالماوس لتدوير المجسم 3D من كل الجهات</div>
+      <div class="hint-note">اسحب بإصبعك لتدوير المشهد ثلاثي الأبعاد</div>
 
-      <div class="prompt-text" id="prompt-text">اضغط على مجسم لتتعلم اسمه ولونه</div>
+      <div class="prompt-text" id="prompt-text"></div>
       <div class="feedback-text" id="feedback-text"></div>
+      <div id="verdict-box"></div>
 
       <div class="action-row" id="action-row"></div>
       <div class="choices-grid" id="choices-grid"></div>
@@ -281,160 +349,137 @@
   </div>
 
   <script>
-    // بيانات المجسمات ثلاثية الأبعاد المنطقية للتعلم البسيط
     const shapesData = [
-      {
-        id: 'cube',
-        nameAr: 'مكعب',
-        colorName: 'أحمر',
-        colorHex: 0xef4444,
-        dot: '🔴',
-        fact: 'للمكعب ستة أوجه مربعة متساوية'
-      },
-      {
-        id: 'sphere',
-        nameAr: 'كرة',
-        colorName: 'أزرق',
-        colorHex: 0x3b82f6,
-        dot: '🔵',
-        fact: 'الكرة مستديرة وتتدحرج بسهولة'
-      },
-      {
-        id: 'cone',
-        nameAr: 'مخروط',
-        colorName: 'برتقالي',
-        colorHex: 0xf97316,
-        dot: '🟠',
-        fact: 'للمخروط قاعدة دائرية وقمة مدببة'
-      },
-      {
-        id: 'cylinder',
-        nameAr: 'أسطوانة',
-        colorName: 'أخضر',
-        colorHex: 0x22c55e,
-        dot: '🟢',
-        fact: 'للأسطوانة دائرتان في الأعلى والأسفل'
-      },
-      {
-        id: 'torus',
-        nameAr: 'حلقة',
-        colorName: 'أصفر',
-        colorHex: 0xeab308,
-        dot: '🟡',
-        fact: 'الحلقة دائرية ومفتوحة من المنتصف'
-      },
-      {
-        id: 'octahedron',
-        nameAr: 'جوهرة',
-        colorName: 'بنفسجي',
-        colorHex: 0xa855f7,
-        dot: '🟣',
-        fact: 'الجوهرة متعددة الأوجه وتلمع في الضوء'
-      }
+      { id: 'cube', nameAr: 'مكعب', colorName: 'أحمر', colorHex: 0xef4444, dot: '🔴', fact: 'للمكعب ستة أوجه مربعة' },
+      { id: 'sphere', nameAr: 'كرة', colorName: 'أزرق', colorHex: 0x3b82f6, dot: '🔵', fact: 'الكرة مستديرة وتتدحرج' },
+      { id: 'cone', nameAr: 'مخروط', colorName: 'برتقالي', colorHex: 0xf97316, dot: '🟠', fact: 'للمخروط قاعدة دائرية وقمة' },
+      { id: 'cylinder', nameAr: 'أسطوانة', colorName: 'أخضر', colorHex: 0x22c55e, dot: '🟢', fact: 'للأسطوانة نهايتان دائريتان' },
+      { id: 'torus', nameAr: 'حلقة', colorName: 'أصفر', colorHex: 0xeab308, dot: '🟡', fact: 'الحلقة مفتوحة من المنتصف' },
+      { id: 'octahedron', nameAr: 'جوهرة', colorName: 'بنفسجي', colorHex: 0xa855f7, dot: '🟣', fact: 'الجوهرة ذات أوجه مثلثة' }
     ];
 
-    // حالة التطبيق
-    let mode = 'learn';
-    let currentShape = shapesData[0];
-    let quizTarget = null;
-    let stars = parseInt(localStorage.getItem('shapes_3d_stars') || '0', 10) || 0;
+    const numberWords = {
+      1: 'واحد',
+      2: 'اثنان',
+      3: 'ثلاثة',
+      4: 'أربعة',
+      5: 'خمسة',
+      6: 'ستة'
+    };
 
-    // إعداد مشهد Three.js ثلاثي الأبعاد
-    let scene, camera, renderer, currentMesh, innerLight;
+    let activeGame = 'shapes';
+    let shapesMode = 'learn';
+    let currentShape = shapesData[0];
+    let quizShapeTarget = null;
+
+    let countTargetNumber = 3;
+    let countShapeType = shapesData[1];
+    let stars = parseInt(localStorage.getItem('two_games_3d_stars') || '0', 10) || 0;
+    let currentSpeakTarget = '';
+
+    let scene, camera, renderer, meshesGroup;
     let isDragging = false;
     let prevX = 0, prevY = 0;
-    let rotVelX = 0.006, rotVelY = 0.01;
 
     function initThree() {
-      try {
-        const holder = document.getElementById('canvas-holder');
-        const canvas = document.getElementById('scene-canvas');
+      const holder = document.getElementById('canvas-holder');
+      const canvas = document.getElementById('scene-canvas');
 
-        scene = new THREE.Scene();
-        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        scene.background = new THREE.Color(isDark ? 0x1e293b : 0xf8fafc);
+      scene = new THREE.Scene();
+      const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      scene.background = new THREE.Color(isDark ? 0x1e293b : 0xf8fafc);
 
-        const w = holder.clientWidth || 360;
-        const h = holder.clientHeight || 290;
+      const w = holder.clientWidth || 360;
+      const h = holder.clientHeight || 280;
 
-        camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-        camera.position.set(0, 1.2, 5.2);
-        camera.lookAt(0, 0, 0);
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 1.4, 6.2);
+      camera.lookAt(0, 0, 0);
 
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-        const ambient = new THREE.AmbientLight(0xffffff, 0.75);
-        scene.add(ambient);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(4, 6, 5);
+      scene.add(dirLight);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        dirLight.position.set(4, 6, 5);
-        scene.add(dirLight);
+      const grid = new THREE.GridHelper(7, 8, 0x64748b, 0x94a3b8);
+      grid.position.y = -1.6;
+      grid.material.opacity = 0.25;
+      grid.material.transparent = true;
+      scene.add(grid);
 
-        innerLight = new THREE.PointLight(0xffffff, 0.5, 12);
-        innerLight.position.set(-3, -2, 4);
-        scene.add(innerLight);
+      meshesGroup = new THREE.Group();
+      scene.add(meshesGroup);
 
-        // شبكة أرضية بسيطة لترسيخ الإحساس بالعمق ثلاثي الأبعاد
-        const grid = new THREE.GridHelper(6, 8, 0x64748b, 0x94a3b8);
-        grid.position.y = -1.65;
-        grid.material.opacity = 0.25;
-        grid.material.transparent = true;
-        scene.add(grid);
-
-        buildShapeMesh(currentShape);
-        bindDragEvents(canvas);
-        window.addEventListener('resize', handleResize);
-      } catch (err) {
-        console.error('Three.js init error:', err);
-      }
+      bindDragEvents(canvas);
+      window.addEventListener('resize', handleResize);
     }
 
-    // إنشاء هندسة منطقية واضحة لكل مجسم
-    function createGeometryById(id) {
+    function createGeometryById(id, scale = 1) {
       switch (id) {
-        case 'cube':
-          return new THREE.BoxGeometry(1.8, 1.8, 1.8);
-        case 'sphere':
-          return new THREE.SphereGeometry(1.25, 32, 32);
-        case 'cone':
-          return new THREE.ConeGeometry(1.3, 2.2, 32);
-        case 'cylinder':
-          return new THREE.CylinderGeometry(1.1, 1.1, 2.1, 32);
-        case 'torus':
-          return new THREE.TorusGeometry(1.05, 0.42, 24, 48);
-        case 'octahedron':
-          return new THREE.OctahedronGeometry(1.45, 0);
-        default:
-          return new THREE.BoxGeometry(1.7, 1.7, 1.7);
+        case 'cube': return new THREE.BoxGeometry(1.5 * scale, 1.5 * scale, 1.5 * scale);
+        case 'sphere': return new THREE.SphereGeometry(1.05 * scale, 28, 28);
+        case 'cone': return new THREE.ConeGeometry(1.1 * scale, 1.8 * scale, 28);
+        case 'cylinder': return new THREE.CylinderGeometry(0.9 * scale, 0.9 * scale, 1.7 * scale, 28);
+        case 'torus': return new THREE.TorusGeometry(0.85 * scale, 0.34 * scale, 20, 40);
+        case 'octahedron': return new THREE.OctahedronGeometry(1.2 * scale, 0);
+        default: return new THREE.BoxGeometry(1.4 * scale, 1.4 * scale, 1.4 * scale);
       }
     }
 
-    function buildShapeMesh(shape) {
-      if (!scene) return;
-      if (currentMesh) {
-        scene.remove(currentMesh);
-        if (currentMesh.geometry) currentMesh.geometry.dispose();
-        if (currentMesh.material) currentMesh.material.dispose();
+    function clearMeshesGroup() {
+      while (meshesGroup.children.length > 0) {
+        const obj = meshesGroup.children[0];
+        meshesGroup.remove(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
       }
+      meshesGroup.rotation.set(0, 0, 0);
+    }
 
-      const geo = createGeometryById(shape.id);
+    function renderSingleShape3D(shape) {
+      clearMeshesGroup();
+      const mat = new THREE.MeshStandardMaterial({
+        color: shape.colorHex,
+        roughness: 0.32,
+        metalness: 0.15
+      });
+      const mesh = new THREE.Mesh(createGeometryById(shape.id, 1.15), mat);
+      meshesGroup.add(mesh);
+    }
+
+    function renderMultipleShapes3D(shape, count) {
+      clearMeshesGroup();
+      const positions = [
+        [-1.8, 0.7, 0],
+        [0, 0.7, 0],
+        [1.8, 0.7, 0],
+        [-1.8, -0.8, 0],
+        [0, -0.8, 0],
+        [1.8, -0.8, 0]
+      ];
       const mat = new THREE.MeshStandardMaterial({
         color: shape.colorHex,
         roughness: 0.32,
         metalness: 0.15
       });
 
-      currentMesh = new THREE.Mesh(geo, mat);
-      scene.add(currentMesh);
+      for (let i = 0; i < count; i++) {
+        const pos = positions[i] || [0, 0, 0];
+        const mesh = new THREE.Mesh(createGeometryById(shape.id, 0.65), mat);
+        mesh.position.set(pos[0], pos[1], pos[2]);
+        meshesGroup.add(mesh);
+      }
     }
 
     function handleResize() {
       if (!renderer || !camera) return;
       const holder = document.getElementById('canvas-holder');
       const w = holder.clientWidth || 360;
-      const h = holder.clientHeight || 290;
+      const h = holder.clientHeight || 280;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -446,19 +491,13 @@
         prevX = e.clientX;
         prevY = e.clientY;
       });
-
-      window.addEventListener('mouseup', () => {
-        isDragging = false;
-      });
-
+      window.addEventListener('mouseup', () => { isDragging = false; });
       window.addEventListener('mousemove', (e) => {
-        if (!isDragging || !currentMesh) return;
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
+        if (!isDragging || !meshesGroup) return;
+        meshesGroup.rotation.y += (e.clientX - prevX) * 0.012;
+        meshesGroup.rotation.x += (e.clientY - prevY) * 0.012;
         prevX = e.clientX;
         prevY = e.clientY;
-        currentMesh.rotation.y += dx * 0.012;
-        currentMesh.rotation.x += dy * 0.012;
       });
 
       canvas.addEventListener('touchstart', (e) => {
@@ -467,34 +506,26 @@
         prevX = e.touches[0].clientX;
         prevY = e.touches[0].clientY;
       }, { passive: true });
-
-      canvas.addEventListener('touchend', () => {
-        isDragging = false;
-      });
-
+      canvas.addEventListener('touchend', () => { isDragging = false; });
       canvas.addEventListener('touchmove', (e) => {
-        if (!isDragging || !currentMesh || !e.touches.length) return;
-        const dx = e.touches[0].clientX - prevX;
-        const dy = e.touches[0].clientY - prevY;
+        if (!isDragging || !meshesGroup || !e.touches.length) return;
+        meshesGroup.rotation.y += (e.touches[0].clientX - prevX) * 0.014;
+        meshesGroup.rotation.x += (e.touches[0].clientY - prevY) * 0.014;
         prevX = e.touches[0].clientX;
         prevY = e.touches[0].clientY;
-        currentMesh.rotation.y += dx * 0.014;
-        currentMesh.rotation.x += dy * 0.014;
       }, { passive: true });
     }
 
     function animateLoop() {
       requestAnimationFrame(animateLoop);
-      if (currentMesh && !isDragging) {
-        currentMesh.rotation.y += rotVelY;
-        currentMesh.rotation.x += rotVelX;
+      if (meshesGroup && !isDragging) {
+        meshesGroup.rotation.y += 0.008;
       }
       if (renderer && scene && camera) {
         renderer.render(scene, camera);
       }
     }
 
-    // نطق عربي واضح ومبسط
     function speakArabic(text) {
       try {
         if (!('speechSynthesis' in window)) return;
@@ -508,109 +539,252 @@
 
     function addStar() {
       stars += 1;
-      localStorage.setItem('shapes_3d_stars', String(stars));
+      localStorage.setItem('two_games_3d_stars', String(stars));
       document.getElementById('stars-num').textContent = String(stars);
     }
 
-    function switchMode(newMode) {
-      mode = newMode;
-      document.getElementById('btn-learn').classList.toggle('active', mode === 'learn');
-      document.getElementById('btn-quiz').classList.toggle('active', mode === 'quiz');
-      document.getElementById('feedback-text').textContent = '';
-      document.getElementById('feedback-text').className = 'feedback-text';
-
-      if (mode === 'learn') {
-        renderLearnUI();
-      } else {
-        startQuizQuestion();
-      }
-    }
-
-    function selectLearnShape(shape) {
-      currentShape = shape;
-      buildShapeMesh(shape);
-      const phrase = `${shape.nameAr} لونها ${shape.colorName}`;
-      document.getElementById('prompt-text').textContent = `${shape.dot} ${phrase}`;
-      document.getElementById('feedback-text').className = 'feedback-text ok';
-      document.getElementById('feedback-text').textContent = shape.fact;
-      speakArabic(`${phrase}. ${shape.fact}`);
-      addStar();
-    }
-
-    function renderLearnUI() {
-      document.getElementById('prompt-text').textContent = `${currentShape.dot} ${currentShape.nameAr} (${currentShape.colorName})`;
-      document.getElementById('feedback-text').className = 'feedback-text';
-      document.getElementById('feedback-text').textContent = currentShape.fact;
-
-      document.getElementById('action-row').innerHTML = `
-        <button class="btn-primary" onclick="speakArabic('${currentShape.nameAr}. ${currentShape.fact}')">🔊 استمع للنطق</button>
-      `;
-
-      const grid = document.getElementById('choices-grid');
-      grid.innerHTML = '';
-
-      shapesData.forEach((shape) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerHTML = `<span>${shape.dot}</span><span>${shape.nameAr}</span>`;
-        btn.onclick = () => selectLearnShape(shape);
-        grid.appendChild(btn);
-      });
-    }
-
-    function startQuizQuestion() {
-      const pool = [...shapesData].sort(() => Math.random() - 0.5).slice(0, 4);
-      quizTarget = pool[Math.floor(Math.random() * pool.length)];
-      currentShape = quizTarget;
-      buildShapeMesh(quizTarget);
-
-      const question = `ما اسم هذا المجسم ذي اللون ${quizTarget.colorName}؟`;
-      document.getElementById('prompt-text').textContent = question;
-      document.getElementById('feedback-text').className = 'feedback-text';
-      document.getElementById('feedback-text').textContent = 'انظر إلى المجسم واختر اسمه الصحيح';
-
-      document.getElementById('action-row').innerHTML = `
-        <button class="btn-primary" onclick="speakArabic('${question}')">🔊 أعد السؤال</button>
-      `;
-
-      speakArabic(question);
-
-      const grid = document.getElementById('choices-grid');
-      grid.innerHTML = '';
-
-      pool.forEach((option) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerHTML = `<span>${option.dot}</span><span>${option.nameAr}</span>`;
-        btn.onclick = () => checkQuizChoice(option, btn);
-        grid.appendChild(btn);
-      });
-    }
-
-    function checkQuizChoice(option, btnEl) {
+    function clearFeedback() {
       const fb = document.getElementById('feedback-text');
-      if (option.id === quizTarget.id) {
-        btnEl.classList.add('correct');
-        fb.className = 'feedback-text ok';
-        fb.textContent = `أحسنت! هذا ${quizTarget.nameAr} فعلاً 🎉`;
-        speakArabic(`أحسنت! هذا ${quizTarget.nameAr}`);
+      fb.textContent = '';
+      fb.className = 'feedback-text';
+      const vb = document.getElementById('verdict-box');
+      if (vb) vb.innerHTML = '';
+    }
+
+    function normalizeArabic(text) {
+      return (text || '')
+        .replace(/[\u064B-\u065F]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .trim()
+        .toLowerCase();
+    }
+
+    function evaluateSpokenWord(spokenText) {
+      const vb = document.getElementById('verdict-box');
+      if (!vb) return;
+      const ok =
+        Boolean(currentSpeakTarget) &&
+        (normalizeArabic(spokenText).includes(normalizeArabic(currentSpeakTarget)) ||
+          normalizeArabic(currentSpeakTarget).includes(normalizeArabic(spokenText)));
+
+      if (ok) {
+        vb.innerHTML = `<div class="verdict-badge ok">✅ نطق ممتاز: "${spokenText}"</div>`;
+        speakArabic('أحسنت! نطق صحيح');
         addStar();
-        setTimeout(() => {
-          if (mode === 'quiz') startQuizQuestion();
-        }, 1200);
       } else {
-        btnEl.classList.add('wrong');
-        fb.className = 'feedback-text bad';
-        fb.textContent = 'حاول مرة أخرى يا بطل!';
+        vb.innerHTML = `<div class="verdict-badge bad">❌ سمعت "${spokenText || 'لا شيء'}"، حاول مرة أخرى</div>`;
         speakArabic('حاول مرة أخرى');
-        setTimeout(() => btnEl.classList.remove('wrong'), 500);
       }
+    }
+
+    function listenToUserSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const vb = document.getElementById('verdict-box');
+      if (!SR) {
+        if (vb) {
+          vb.innerHTML = `<div class="verdict-badge bad">⚠️ المتصفح لا يدعم الميكروفون، اختر الإجابة من الأزرار</div>`;
+        }
+        return;
+      }
+
+      try {
+        const rec = new SR();
+        rec.lang = 'ar-SA';
+        rec.maxAlternatives = 3;
+
+        const micBtn = document.getElementById('mic-listen-btn');
+        if (micBtn) micBtn.classList.add('listening');
+        if (vb) vb.innerHTML = `<div class="verdict-badge ok">🎙️ أنا أستمع الآن... انطق الكلمة</div>`;
+
+        rec.onresult = (e) => {
+          if (micBtn) micBtn.classList.remove('listening');
+          const transcript = e.results[0][0].transcript;
+          evaluateSpokenWord(transcript);
+        };
+
+        rec.onerror = () => {
+          if (micBtn) micBtn.classList.remove('listening');
+          if (vb) vb.innerHTML = `<div class="verdict-badge bad">❌ تعذر سماع الصوت، جرّب مجددًا</div>`;
+        };
+
+        rec.onend = () => {
+          if (micBtn) micBtn.classList.remove('listening');
+        };
+
+        rec.start();
+      } catch (err) {
+        if (vb) vb.innerHTML = `<div class="verdict-badge bad">⚠️ تعذر تشغيل الميكروفون</div>`;
+      }
+    }
+
+    function switchGame(gameName) {
+      activeGame = gameName;
+      document.getElementById('tab-shapes').classList.toggle('active', activeGame === 'shapes');
+      document.getElementById('tab-count').classList.toggle('active', activeGame === 'count');
+      clearFeedback();
+
+      if (activeGame === 'shapes') {
+        renderShapesGame();
+      } else {
+        startCountRound();
+      }
+    }
+
+    function setShapesSubMode(m) {
+      shapesMode = m;
+      clearFeedback();
+      renderShapesGame();
+    }
+
+    function renderShapesGame() {
+      document.getElementById('sub-bar').innerHTML = `
+        <button class="sub-btn ${shapesMode === 'learn' ? 'active' : ''}" onclick="setShapesSubMode('learn')">📖 تعلّم الاسم</button>
+        <button class="sub-btn ${shapesMode === 'quiz' ? 'active' : ''}" onclick="setShapesSubMode('quiz')">🎯 اختر المجسم</button>
+      `;
+
+      if (shapesMode === 'learn') {
+        currentSpeakTarget = currentShape.nameAr;
+        renderSingleShape3D(currentShape);
+        document.getElementById('prompt-text').textContent = `${currentShape.dot} ${currentShape.nameAr} (${currentShape.colorName})`;
+        document.getElementById('feedback-text').textContent = currentShape.fact;
+        document.getElementById('action-row').innerHTML = `
+          <button class="btn-primary" onclick="speakArabic('${currentShape.nameAr}. ${currentShape.fact}')">🔊 نطق الاسم</button>
+          <button class="btn-mic" id="mic-listen-btn" onclick="listenToUserSpeech()">🎙️ جرّب نطق "${currentShape.nameAr}"</button>
+        `;
+
+        const grid = document.getElementById('choices-grid');
+        grid.innerHTML = '';
+        shapesData.forEach((shape) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.innerHTML = `<span>${shape.dot}</span><span>${shape.nameAr}</span>`;
+          btn.onclick = () => {
+            currentShape = shape;
+            currentSpeakTarget = shape.nameAr;
+            clearFeedback();
+            renderSingleShape3D(shape);
+            const phrase = `${shape.nameAr} لونها ${shape.colorName}`;
+            document.getElementById('prompt-text').textContent = `${shape.dot} ${phrase}`;
+            document.getElementById('feedback-text').className = 'feedback-text ok';
+            document.getElementById('feedback-text').textContent = shape.fact;
+            document.getElementById('action-row').innerHTML = `
+              <button class="btn-primary" onclick="speakArabic('${phrase}. ${shape.fact}')">🔊 نطق الاسم</button>
+              <button class="btn-mic" id="mic-listen-btn" onclick="listenToUserSpeech()">🎙️ جرّب نطق "${shape.nameAr}"</button>
+            `;
+            speakArabic(`${phrase}. ${shape.fact}`);
+            addStar();
+          };
+          grid.appendChild(btn);
+        });
+      } else {
+        const pool = [...shapesData].sort(() => Math.random() - 0.5).slice(0, 4);
+        quizShapeTarget = pool[Math.floor(Math.random() * pool.length)];
+        currentSpeakTarget = quizShapeTarget.nameAr;
+        renderSingleShape3D(quizShapeTarget);
+
+        const q = `ما اسم هذا المجسم ذي اللون ${quizShapeTarget.colorName}؟`;
+        document.getElementById('prompt-text').textContent = q;
+        document.getElementById('action-row').innerHTML = `
+          <button class="btn-primary" onclick="speakArabic('${q}')">🔊 أعد السؤال</button>
+        `;
+        speakArabic(q);
+
+        const grid = document.getElementById('choices-grid');
+        grid.innerHTML = '';
+        pool.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.innerHTML = `<span>${opt.dot}</span><span>${opt.nameAr}</span>`;
+          btn.onclick = () => {
+            const fb = document.getElementById('feedback-text');
+            if (opt.id === quizShapeTarget.id) {
+              btn.classList.add('correct');
+              fb.className = 'feedback-text ok';
+              fb.textContent = `أحسنت! هذا ${quizShapeTarget.nameAr} 🎉`;
+              speakArabic(`أحسنت! هذا ${quizShapeTarget.nameAr}`);
+              addStar();
+              setTimeout(() => {
+                if (activeGame === 'shapes' && shapesMode === 'quiz') {
+                  clearFeedback();
+                  renderShapesGame();
+                }
+              }, 1100);
+            } else {
+              btn.classList.add('wrong');
+              fb.className = 'feedback-text bad';
+              fb.textContent = 'حاول مرة أخرى!';
+              speakArabic('حاول مرة أخرى');
+              setTimeout(() => btn.classList.remove('wrong'), 500);
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function startCountRound() {
+      document.getElementById('sub-bar').innerHTML = `
+        <button class="sub-btn active" onclick="startCountRound()">🔄 مجموعة مجسمات جديدة</button>
+      `;
+
+      countTargetNumber = Math.floor(Math.random() * 6) + 1;
+      countShapeType = shapesData[Math.floor(Math.random() * shapesData.length)];
+      currentSpeakTarget = numberWords[countTargetNumber];
+      renderMultipleShapes3D(countShapeType, countTargetNumber);
+
+      const q = `كم عدد مجسمات الـ${countShapeType.nameAr} أمامك؟`;
+      document.getElementById('prompt-text').textContent = q;
+      document.getElementById('action-row').innerHTML = `
+        <button class="btn-primary" onclick="speakArabic('${q}')">🔊 استمع للسؤال</button>
+        <button class="btn-mic" id="mic-listen-btn" onclick="listenToUserSpeech()">🎙️ انطق الرقم</button>
+      `;
+      speakArabic(q);
+
+      const nums = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5).slice(0, 4);
+      if (!nums.includes(countTargetNumber)) {
+        nums[0] = countTargetNumber;
+      }
+      nums.sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+
+      nums.forEach((n) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = `${n} (${numberWords[n]})`;
+        btn.onclick = () => {
+          const fb = document.getElementById('feedback-text');
+          if (n === countTargetNumber) {
+            btn.classList.add('correct');
+            fb.className = 'feedback-text ok';
+            fb.textContent = `ممتاز! العدد هو ${n} (${numberWords[n]}) 🎉`;
+            speakArabic(`ممتاز! العدد هو ${numberWords[n]}`);
+            addStar();
+            setTimeout(() => {
+              if (activeGame === 'count') {
+                clearFeedback();
+                startCountRound();
+              }
+            }, 1200);
+          } else {
+            btn.classList.add('wrong');
+            fb.className = 'feedback-text bad';
+            fb.textContent = 'عدّ المجسمات بهدوء ثم اختر!';
+            speakArabic('عد المجسمات مرة أخرى');
+            setTimeout(() => btn.classList.remove('wrong'), 500);
+          }
+        };
+        grid.appendChild(btn);
+      });
     }
 
     window.onload = function () {
       document.getElementById('stars-num').textContent = String(stars);
       initThree();
-      renderLearnUI();
+      switchGame('shapes');
       animateLoop();
     };
   </script>
