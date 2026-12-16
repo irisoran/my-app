@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>عالم النطق والكلام للأطفال</title>
+  <!-- استيراد خط عربي جميل وواضح للأطفال -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+  <!-- مكتبة Tone.js لتوليد مؤثرات صوتية تشجيعية بدون روابط خارجية -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        --surface: rgba(30, 41, 59, 0.92);
+        --surface-solid: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-dark: #3b82f6;
+        --accent: #fbbf24;
+        --success: #34d399;
+        --danger: #f87171;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        --border-color: rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    /* الحاوية الرئيسية */
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* الشريط العلوي: الاسم، اللغات، النجوم */
+    .top-bar {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--border-color);
+      border-radius: 24px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.12);
+      padding: 6px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .profile-badge:active {
+      transform: scale(0.95);
+    }
+
+    .profile-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-weight: 900;
+      font-size: 16px;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: rgba(148, 163, 184, 0.15);
+      padding: 4px;
+      border-radius: 16px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .stars-box {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e293b;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    /* أزرار أوضاع اللعب */
+    .modes-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: var(--surface);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 10px 6px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn span.icon {
+      font-size: 24px;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* شريط الأقسام */
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
+    .categories-bar::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: var(--surface);
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #1e293b;
+      border-color: var(--accent);
+      transform: scale(1.04);
+    }
+
+    /* لوحة التفاعل والتوجيه (للتحدي أو الميكروفون) */
+    .stage-banner {
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: 24px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .banner-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 10px 24px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.94);
+    }
+
+    .action-btn.mic-listening {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      animation: pulse 1.2s infinite;
+    }
+
+    /* شبكة البطاقات */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--surface-solid);
+      border-radius: 26px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      border: 4px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:active {
+      transform: scale(0.94);
+    }
+
+    .card.speaking {
+      border-color: var(--primary);
+      transform: scale(1.03);
+    }
+
+    .card.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      animation: bounce 0.6s ease;
+    }
+
+    .card.wrong {
+      border-color: var(--danger);
+      animation: shake 0.4s ease;
+    }
+
+    /* حاوية الصورة داخل البطاقة */
+    .card-visual {
+      width: 100%;
+      height: 115px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(148, 163, 184, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-emoji {
+      font-size: 68px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+    }
+
+    .card-label {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* بطاقة تحدي النطق بالميكروفون */
+    .speak-challenge-card {
+      background: var(--surface-solid);
+      border-radius: 30px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      border: 4px solid var(--accent);
+      text-align: center;
+    }
+
+    .speak-visual {
+      width: 160px;
+      height: 160px;
+      border-radius: 28px;
+      background: rgba(245, 158, 11, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .speak-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .speak-visual .card-emoji {
+      font-size: 96px;
+    }
+
+    .heard-text {
+      min-height: 28px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      padding: 6px 16px;
+      border-radius: 14px;
+    }
+
+    .verdict-badge {
+      font-size: 18px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verdict-badge.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+      border: 2px solid var(--success);
+    }
+
+    .verdict-badge.bad {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+
+    .manual-check-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .check-pill-btn {
+      border: none;
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .check-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .check-pill-btn.yes {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--success);
+      border: 2px solid var(--success);
+    }
+
+    .check-pill-btn.no {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+
+    /* نافذة إعداد ملف الطفل وإضافة صوره وكلماته */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-solid);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      background: rgba(148, 163, 184, 0.2);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      color: var(--primary);
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.25);
+      margin: 4px 0;
+    }
+
+    /* كانفاس الاحتفالات والنجوم */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-12px); }
+      70% { transform: translateY(-5px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="profile-badge" onclick="openModal()" title="تعديل اسم وصورة الطفل">
+        <div class="profile-avatar" id="header-avatar">👶</div>
+        <span class="profile-name" id="header-name">بطل النطق</span>
+        <span>⚙️</span>
+      </div>
+
+      <div class="controls-group">
+        <div class="lang-switcher">
+          <button class="lang-btn active" id="lang-ar" onclick="setLang('ar')">عربي</button>
+          <button class="lang-btn" id="lang-fr" onclick="setLang('fr')">FR</button>
+          <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+        </div>
+        <div class="stars-box">
+          <span>⭐</span>
+          <span id="stars-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- أوضاع اللعب الثلاثة -->
+    <nav class="modes-bar">
+      <button class="mode-btn active" id="mode-learn" onclick="setMode('learn')">
+        <span class="icon">🗣️</span>
+        <span id="lbl-mode-learn">استمع وتعلم</span>
+      </button>
+      <button class="mode-btn" id="mode-quiz" onclick="setMode('quiz')">
+        <span class="icon">🎯</span>
+        <span id="lbl-mode-quiz">أين الصورة؟</span>
+      </button>
+      <button class="mode-btn" id="mode-speak" onclick="setMode('speak')">
+        <span class="icon">🎤</span>
+        <span id="lbl-mode-speak">انطق الكلمة</span>
+      </button>
+    </nav>
+
+    <!-- شريط الأقسام -->
+    <div class="categories-bar" id="categories-bar"></div>
+
+    <!-- لوحة التوجيه التفاعلية -->
+    <section class="stage-banner" id="stage-banner">
+      <h1 class="banner-title" id="banner-title">مرحباً يا بطل! اضغط على أي صورة لسماع اسمها</h1>
+      <div id="banner-actions"></div>
+    </section>
+
+    <!-- منطقة اللعب الرئيسية -->
+    <main id="game-area"></main>
+  </div>
+
+  <!-- نافذة إعداد ملف الطفل وإضافة بطاقة بصورته واسمه -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">👤 ملف الطفل وبطاقاتي الخاصة</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+
+      <!-- بيانات الطفل -->
+      <div class="form-group">
+        <label id="lbl-child-name">اسم الطفل (للتشجيع بالصوت):</label>
+        <input type="text" id="input-child-name" class="form-input" placeholder="مثال: آدم، سارة، يونس..." />
+      </div>
+
+      <div class="form-group">
+        <label id="lbl-child-photo">صورة الطفل الرمزية:</label>
+        <label class="file-label">
+          <span>📷 اختر صورة من الهاتف</span>
+          <input type="file" id="input-child-photo" accept="image/*" hidden onchange="handleAvatarUpload(event)" />
+        </label>
+      </div>
+
+      <button class="action-btn" style="justify-content:center;" onclick="saveProfile()">
+        <span>💾 حفظ الاسم والصورة</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <!-- إضافة بطاقة مخصصة من صور المستخدم -->
+      <div class="modal-header">
+        <h2 style="font-size:17px;">➕ أضف صورة واسمها للعبة</h2>
+      </div>
+
+      <div class="form-group">
+        <label>اسم الصورة (مثال: أبي، أمي، لعبتي):</label>
+        <input type="text" id="custom-word-input" class="form-input" placeholder="اكتب الكلمة هنا..." />
+      </div>
+
+      <div class="form-group">
+        <label class="file-label">
+          <span id="custom-photo-status">🖼️ اختر صورة للبطاقة</span>
+          <input type="file" id="custom-photo-input" accept="image/*" hidden onchange="handleCustomCardPhoto(event)" />
+        </label>
+      </div>
+
+      <button class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); justify-content:center;" onclick="addCustomCard()">
+        <span>✨ إضافة البطاقة إلى اللعبة</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. قاعدة بيانات البطاقات والأقسام
+    // ==========================================
+    const categories = [
+      { id: 'all', icon: '🌟', ar: 'الكل', fr: 'Tout', en: 'All' },
+      { id: 'my', icon: '📸', ar: 'صوري', fr: 'Mes photos', en: 'My Photos' },
+      { id: 'animals', icon: '🦁', ar: 'حيوانات', fr: 'Animaux', en: 'Animals' },
+      { id: 'fruits', icon: '🍎', ar: 'فواكه', fr: 'Fruits', en: 'Fruits' },
+      { id: 'vehicles', icon: '🚗', ar: 'مركبات', fr: 'Véhicules', en: 'Vehicles' },
+      { id: 'colors', icon: '🎨', ar: 'ألوان', fr: 'Couleurs', en: 'Colors' },
+      { id: 'family', icon: '👨‍👩‍👧', ar: 'العائلة', fr: 'Famille', en: 'Family' }
+    ];
+
+    const defaultItems = [
+      // حيوانات
+      { id: 'lion', cat: 'animals', emoji: '🦁', ar: 'أَسَد', fr: 'Lion', en: 'Lion' },
+      { id: 'cat', cat: 'animals', emoji: '🐱', ar: 'قِطَّة', fr: 'Chat', en: 'Cat' },
+      { id: 'dog', cat: 'animals', emoji: '🐶', ar: 'كَلْب', fr: 'Chien', en: 'Dog' },
+      { id: 'elephant', cat: 'animals', emoji: '🐘', ar: 'فِيل', fr: 'Éléphant', en: 'Elephant' },
+      { id: 'rabbit', cat: 'animals', emoji: '🐰', ar: 'أَرْنَب', fr: 'Lapin', en: 'Rabbit' },
+      { id: 'bird', cat: 'animals', emoji: '🐦', ar: 'عُصْفُور', fr: 'Oiseau', en: 'Bird' },
+      // فواكه
+      { id: 'apple', cat: 'fruits', emoji: '🍎', ar: 'تُفَّاحَة', fr: 'Pomme', en: 'Apple' },
+      { id: 'banana', cat: 'fruits', emoji: '🍌', ar: 'مَوْزَة', fr: 'Banane', en: 'Banana' },
+      { id: 'strawberry', cat: 'fruits', emoji: '🍓', ar: 'فَرَاوِلَة', fr: 'Fraise', en: 'Strawberry' },
+      { id: 'watermelon', cat: 'fruits', emoji: '🍉', ar: 'بِطِّيخ', fr: 'Pastèque', en: 'Watermelon' },
+      { id: 'orange', cat: 'fruits', emoji: '🍊', ar: 'بُرْتُقَالَة', fr: 'Orange', en: 'Orange' },
+      { id: 'grapes', cat: 'fruits', emoji: '🍇', ar: 'عِنَب', fr: 'Raisin', en: 'Grapes' },
+      // مركبات
+      { id: 'car', cat: 'vehicles', emoji: '🚗', ar: 'سَيَّارَة', fr: 'Voiture', en: 'Car' },
+      { id: 'plane', cat: 'vehicles', emoji: '✈️', ar: 'طَائِرَة', fr: 'Avion', en: 'Airplane' },
+      { id: 'train', cat: 'vehicles', emoji: '🚂', ar: 'قِطَار', fr: 'Train', en: 'Train' },
+      { id: 'ship', cat: 'vehicles', emoji: '🚢', ar: 'سَفِينَة', fr: 'Bateau', en: 'Ship' },
+      // ألوان
+      { id: 'red', cat: 'colors', emoji: '🔴', ar: 'أَحْمَر', fr: 'Rouge', en: 'Red' },
+      { id: 'blue', cat: 'colors', emoji: '🔵', ar: 'أَزْرَق', fr: 'Bleu', en: 'Blue' },
+      { id: 'green', cat: 'colors', emoji: '🟢', ar: 'أَخْضَر', fr: 'Vert', en: 'Green' },
+      { id: 'yellow', cat: 'colors', emoji: '🟡', ar: 'أَصْفَر', fr: 'Jaune', en: 'Yellow' },
+      // العائلة
+      { id: 'mom', cat: 'family', emoji: '👩', ar: 'أُمِّي', fr: 'Maman', en: 'Mom' },
+      { id: 'dad', cat: 'family', emoji: '👨', ar: 'أَبِي', fr: 'Papa', en: 'Dad' },
+      { id: 'baby', cat: 'family', emoji: '👶', ar: 'طِفْل', fr: 'Bébé', en: 'Baby' },
+      { id: 'grandma', cat: 'family', emoji: '👵', ar: 'جَدَّتِي', fr: 'Mamie', en: 'Grandma' }
+    ];
+
+    const i18n = {
+      ar: {
+        dir: 'rtl',
+        voice: 'ar-SA',
+        defaultName: 'بطل النطق',
+        modeLearn: 'استمع وتعلم',
+        modeQuiz: 'أين الصورة؟',
+        modeSpeak: 'انطق الكلمة',
+        welcomeLearn: (name) => `مرحباً يا ${name}! اضغط على الصورة لسماع اسمها`,
+        whereIs: (word) => `أَيْنَ: ${word} ؟`,
+        repeatAudio: '🔊 أعد سماع السؤال',
+        sayThis: (word) => `قُلْ بِصَوْتٍ عَالٍ: ${word}`,
+        tapMic: '🎤 اضغط وتكلم',
+        listening: '🎧 أستمع إليك الآن...',
+        bravo: (name) => `أَحْسَنْتَ يَا ${name}! رَائِع!`,
+        tryAgain: 'حَاوِلْ مَرَّةً أُخْرَى!',
+        heardRight: 'نُطْقٌ صَحِيحٌ ✅',
+        heardWrong: 'لَيْسَ بَعْدُ، أَعِدِ الْمُحَاوَلَة ❌',
+        markCorrect: '✅ قالها صحيح',
+        markWrong: '❌ حاول ثانية',
+        noMicSupport: 'متصفحك لا يدعم الميكروفون؛ استخدم أزرار التقييم أو أعد سماع الكلمة.'
+      },
+      fr: {
+        dir: 'ltr',
+        voice: 'fr-FR',
+        defaultName: 'Champion',
+        modeLearn: 'Écouter',
+        modeQuiz: 'Où est ?',
+        modeSpeak: 'Prononcer',
+        welcomeLearn: (name) => `Bonjour ${name} ! Touche une image pour écouter`,
+        whereIs: (word) => `Où est : ${word} ?`,
+        repeatAudio: '🔊 Répéter le mot',
+        sayThis: (word) => `Dis à voix haute : ${word}`,
+        tapMic: '🎤 Appuie et parle',
+        listening: '🎧 J’écoute...',
+        bravo: (name) => `Bravo ${name} ! Super !`,
+        tryAgain: 'Essaie encore !',
+        heardRight: 'Prononciation correcte ✅',
+        heardWrong: 'Pas encore, réessaie ❌',
+        markCorrect: '✅ Bien prononcé',
+        markWrong: '❌ À refaire',
+        noMicSupport: 'Micro indisponible ici ; utilise les boutons ou écoute à nouveau.'
+      },
+      en: {
+        dir: 'ltr',
+        voice: 'en-US',
+        defaultName: 'Super Kid',
+        modeLearn: 'Listen & Learn',
+        modeQuiz: 'Find Picture',
+        modeSpeak: 'Say It',
+        welcomeLearn: (name) => `Hello ${name}! Tap any picture to hear its name`,
+        whereIs: (word) => `Where is: ${word}?`,
+        repeatAudio: '🔊 Hear Again',
+        sayThis: (word) => `Say out loud: ${word}`,
+        tapMic: '🎤 Tap & Speak',
+        listening: '🎧 Listening...',
+        bravo: (name) => `Awesome ${name}! Great job!`,
+        tryAgain: 'Try again!',
+        heardRight: 'Correct pronunciation ✅',
+        heardWrong: 'Not quite, try again ❌',
+        markCorrect: '✅ Said it right',
+        markWrong: '❌ Try again',
+        noMicSupport: 'Speech recognition unavailable; use the check buttons or listen again.'
+      }
+    };
+
+    // ==========================================
+    // 2. حالة اللعبة والمؤثرات الصوتية
+    // ==========================================
+    let savedCustomItems = [];
+    try {
+      savedCustomItems = JSON.parse(localStorage.getItem('kids_custom_items') || '[]');
+      if (!Array.isArray(savedCustomItems)) savedCustomItems = [];
+    } catch (e) {
+      savedCustomItems = [];
+    }
+
+    const state = {
+      lang: 'ar',
+      mode: 'learn',
+      category: 'all',
+      stars: parseInt(localStorage.getItem('kids_stars') || '0', 10) || 0,
+      childName: localStorage.getItem('kids_name') || '',
+      childAvatar: localStorage.getItem('kids_avatar') || '',
+      customItems: savedCustomItems,
+      tempCustomImage: '',
+      quizOptions: [],
+      quizTarget: null,
+      speakTarget: null
+    };
+
+    function playSoundEffect(type) {
+      try {
+        if (typeof Tone === 'undefined') return;
+        const synth = new Tone.Synth().toDestination();
+        const now = Tone.now();
+        if (type === 'pop') {
+          synth.triggerAttackRelease('C5', '0.08', now);
+        } else if (type === 'success') {
+          synth.triggerAttackRelease('C5', '0.12', now);
+          synth.triggerAttackRelease('E5', '0.12', now + 0.12);
+          synth.triggerAttackRelease('G5', '0.22', now + 0.24);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease('A3', '0.18', now);
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 7. الوضع الثالث: تحدي النطق وتمييز الصح والخطأ
+    // ==========================================
+    let activeRecognition = null;
+
+    function startSpeakRound() {
+      const t = i18n[state.lang];
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+        activeRecognition = null;
+      }
+
+      let pool = getAllItems();
+      if (pool.length === 0) pool = defaultItems;
+
+      state.speakTarget = pool[Math.floor(Math.random() * pool.length)];
+      const word = state.speakTarget[state.lang] || state.speakTarget.ar;
+
+      document.getElementById('banner-title').textContent = t.sayThis(word);
+      document.getElementById('banner-actions').innerHTML = `
+        <button class="action-btn" style="background:var(--accent); color:#1e293b;" onclick="speakText('${word.replace(/'/g, "\\'")}')">
+          🔊 ${word}
+        </button>
+      `;
+
+      const area = document.getElementById('game-area');
+      area.innerHTML = `
+        <div class="speak-challenge-card" id="speak-card">
+          <div class="speak-visual" onclick="speakText('${word.replace(/'/g, "\\'")}')">
+            ${renderVisual(state.speakTarget)}
+          </div>
+          <div class="card-label" style="font-size:32px;">${word}</div>
+          <div class="heard-text" id="heard-feedback">...</div>
+          <div id="verdict-box"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <button class="action-btn" id="mic-btn" onclick="startSpeechRecognition()">
+              ${t.tapMic}
+            </button>
+            <button class="action-btn" style="background:rgba(148,163,184,0.25); color:var(--text-main); box-shadow:none;" onclick="startSpeakRound()">
+              ⏭️ التالي
+            </button>
+          </div>
+          <div class="manual-check-row">
+            <button class="check-pill-btn yes" onclick="evaluatePronunciation(true, word)">${t.markCorrect}</button>
+            <button class="check-pill-btn no" onclick="evaluatePronunciation(false, '')">${t.markWrong}</button>
+          </div>
+        </div>
+      `;
+
+      // ربط الكلمة المستهدفة بزر التقييم الصحيح بدقة
+      const yesBtn = area.querySelector('.check-pill-btn.yes');
+      if (yesBtn) yesBtn.onclick = () => evaluatePronunciation(true, word);
+
+      speakText(word);
+    }
+
+    function normalizeArabic(str) {
+      return str
+        .replace(/[\u064B-\u065F]/g, '') // إزالة التشكيل
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[^\w\u0600-\u06FF\s]/g, '')
+        .trim()
+        .toLowerCase();
+    }
+
+    function evaluatePronunciation(isCorrect, spokenLabel) {
+      const t = i18n[state.lang];
+      const verdictBox = document.getElementById('verdict-box');
+      const cardEl = document.getElementById('speak-card');
+      if (!verdictBox || !cardEl) return;
+
+      cardEl.classList.remove('correct', 'wrong');
+
+      if (isCorrect) {
+        cardEl.classList.add('correct');
+        verdictBox.innerHTML = `<div class="verdict-badge ok">${t.heardRight}${spokenLabel ? ` · "${spokenLabel}"` : ''}</div>`;
+        playSoundEffect('success');
+        launchConfetti();
+        addStars(5);
+        const praise = t.bravo(getDisplayName());
+        document.getElementById('banner-title').textContent = `🌟 ${praise}`;
+        speakText(praise, () => setTimeout(startSpeakRound, 900));
+      } else {
+        cardEl.classList.add('wrong');
+        verdictBox.innerHTML = `<div class="verdict-badge bad">${t.heardWrong}</div>`;
+        playSoundEffect('wrong');
+        speakText(t.tryAgain);
+        setTimeout(() => cardEl.classList.remove('wrong'), 500);
+      }
+    }
+
+    function startSpeechRecognition() {
+      const t = i18n[state.lang];
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const feedbackEl = document.getElementById('heard-feedback');
+      const verdictBox = document.getElementById('verdict-box');
+      const micBtn = document.getElementById('mic-btn');
+
+      if (!SpeechRecognition) {
+        feedbackEl.textContent = t.noMicSupport;
+        const word = state.speakTarget[state.lang] || state.speakTarget.ar;
+        speakText(word);
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+      }
+
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+      recognition.lang = t.voice;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 4;
+
+      micBtn.classList.add('mic-listening');
+      feedbackEl.textContent = t.listening;
+      if (verdictBox) verdictBox.innerHTML = '';
+
+      recognition.onresult = (event) => {
+        micBtn.classList.remove('mic-listening');
+        const results = event.results[0];
+        const bestTranscript = results[0].transcript;
+        feedbackEl.textContent = `🗣️ "${bestTranscript}"`;
+
+        const targetWord = state.speakTarget[state.lang] || state.speakTarget.ar;
+        const cleanTarget = normalizeArabic(targetWord);
+
+        let matched = false;
+        for (let i = 0; i < results.length; i++) {
+          const cleanSpoken = normalizeArabic(results[i].transcript);
+          if (
+            cleanSpoken === cleanTarget ||
+            cleanSpoken.includes(cleanTarget) ||
+            (cleanSpoken.length >= 2 && cleanTarget.includes(cleanSpoken))
+          ) {
+            matched = true;
+            break;
+          }
+        }
+
+        evaluatePronunciation(matched, bestTranscript);
+      };
+
+      recognition.onerror = () => {
+        micBtn.classList.remove('mic-listening');
+        feedbackEl.textContent = t.tryAgain;
+        evaluatePronunciation(false, '');
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('mic-listening');
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        micBtn.classList.remove('mic-listening');
+        feedbackEl.textContent = t.noMicSupport;
+      }
+    }
+
+    function speakText(text, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = i18n[state.lang].voice;
+      utterance.rate = 0.85; // سرعة واضحة ومناسبة للأطفال
+      utterance.pitch = 1.15;
+      if (onEndCallback) utterance.onend = onEndCallback;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function addStars(amount) {
+      state.stars += amount;
+      localStorage.setItem('kids_stars', state.stars);
+      document.getElementById('stars-count').textContent = state.stars;
+    }
+
+    // ==========================================
+    // 4. إدارة الواجهة والأقسام والبطاقات
+    // ==========================================
+    function getAllItems() {
+      // دمج بطاقات المستخدم المخصصة مع البطاقات الافتراضية
+      const items = [...state.customItems, ...defaultItems];
+      if (state.category === 'all') return items;
+      return items.filter(item => item.cat === state.category);
+    }
+
+    function getDisplayName() {
+      return state.childName.trim() || i18n[state.lang].defaultName;
+    }
+
+    function updateProfileUI() {
+      document.getElementById('header-name').textContent = getDisplayName();
+      document.getElementById('stars-count').textContent = state.stars;
+      const avatarEl = document.getElementById('header-avatar');
+      if (state.childAvatar) {
+        avatarEl.innerHTML = `<img src="${state.childAvatar}" alt="Avatar" />`;
+      } else {
+        avatarEl.textContent = '👶';
+      }
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('lang-' + lang).classList.add('active');
+
+      document.getElementById('lbl-mode-learn').textContent = t.modeLearn;
+      document.getElementById('lbl-mode-quiz').textContent = t.modeQuiz;
+      document.getElementById('lbl-mode-speak').textContent = t.modeSpeak;
+
+      updateProfileUI();
+      renderCategories();
+      refreshMode();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('mode-' + mode).classList.add('active');
+      playSoundEffect('pop');
+      refreshMode();
+    }
+
+    function setCategory(catId) {
+      state.category = catId;
+      playSoundEffect('pop');
+      renderCategories();
+      refreshMode();
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categories-bar');
+      bar.innerHTML = '';
+      categories.forEach(cat => {
+        // إظهار قسم "صوري" فقط إذا كان لدى المستخدم بطاقات مخصصة أو في كل الأوقات لتشجيعه
+        const btn = document.createElement('button');
+        btn.className = `cat-pill ${state.category === cat.id ? 'active' : ''}`;
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat[state.lang]}</span>`;
+        btn.onclick = () => setCategory(cat.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderVisual(item) {
+      if (item.image) {
+        return `<img src="${item.image}" alt="${item[state.lang] || item.ar}" />`;
+      }
+      return `<span class="card-emoji">${item.emoji}</span>`;
+    }
+
+    function refreshMode() {
+      if (state.mode === 'learn') renderLearnMode();
+      else if (state.mode === 'quiz') startQuizRound();
+      else if (state.mode === 'speak') startSpeakRound();
+    }
+
+    // ==========================================
+    // 5. الوضع الأول: استمع وتعلم
+    // ==========================================
+    function renderLearnMode() {
+      const t = i18n[state.lang];
+      const name = getDisplayName();
+      document.getElementById('banner-title').textContent = t.welcomeLearn(name);
+      document.getElementById('banner-actions').innerHTML = '';
+
+      const items = getAllItems();
+      const area = document.getElementById('game-area');
+
+      if (items.length === 0) {
+        area.innerHTML = `
+          <div class="stage-banner" style="border-style:dashed;">
+            <p style="font-weight:800; font-size:18px;">لا توجد صور مضافة بعد في هذا القسم</p>
+            <button class="action-btn" onclick="openModal()">➕ أضف صورتك الآن</button>
+          </div>`;
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+
+      items.forEach(item => {
+        const word = item[state.lang] || item.ar;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-visual">${renderVisual(item)}</div>
+          <div class="card-label">${word}</div>
+        `;
+        card.onclick = () => {
+          playSoundEffect('pop');
+          card.classList.add('speaking');
+          speakText(word, () => card.classList.remove('speaking'));
+          addStars(1);
+        };
+        grid.appendChild(card);
+      });
+
+      area.innerHTML = '';
+      area.appendChild(grid);
+    }
+
+    // ==========================================
+    // 6. الوضع الثاني: تحدي أين الصورة؟
+    // ==========================================
+    function startQuizRound() {
+      const t = i18n[state.lang];
+      let pool = getAllItems();
+      if (pool.length < 4) pool = [...state.customItems, ...defaultItems];
+
+      // اختيار 4 بطاقات عشوائية
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      state.quizOptions = shuffled.slice(0, 4);
+      state.quizTarget = state.quizOptions[Math.floor(Math.random() * state.quizOptions.length)];
+
+      const targetWord = state.quizTarget[state.lang] || state.quizTarget.ar;
+      const questionText = t.whereIs(targetWord);
+
+      document.getElementById('banner-title').textContent = questionText;
+      document.getElementById('banner-actions').innerHTML = `
+        <button class="action-btn" onclick="speakText('${questionText.replace(/'/g, "\\'")}')">
+          ${t.repeatAudio}
+        </button>
+      `;
+
+      speakText(questionText);
+
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+
+      state.quizOptions.forEach(item => {
+        const word = item[state.lang] || item.ar;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-visual">${renderVisual(item)}</div>
+          <div class="card-label">${word}</div>
+        `;
+        card.onclick = () => handleQuizAnswer(item, card);
+        grid.appendChild(card);
+      });
+
+      const area = document.getElementById('game-area');
+      area.innerHTML = '';
+      area.appendChild(grid);
+    }
+
+    function handleQuizAnswer(selectedItem, cardEl) {
+      const t = i18n[state.lang];
+      if (selectedItem.id === state.quizTarget.id) {
+        cardEl.classList.add('correct');
+        playSoundEffect('success');
+        launchConfetti();
+        addStars(3);
+        const praise = t.bravo(getDisplayName());
+        document.getElementById('banner-title').textContent = `🎉 ${praise}`;
+        speakText(praise, () => {
+          setTimeout(startQuizRound, 700);
+        });
+      } else {
+        cardEl.classList.add('wrong');
+        playSoundEffect('wrong');
+        speakText(t.tryAgain);
+        setTimeout(() => cardEl.classList.remove('wrong'), 500);
+      }
+    }
+
+    // ==========================================
+    // 7. الوضع الثالث: تحدي النطق بالميكروفون
+    // ==========================================
+    function startSpeakRound() {
+      const t = i18n[state.lang];
+      if (activeRecognition) {
+        try { activeRecognition.abort(); } catch (e) {}
+        activeRecognition = null;
+      }
+
+      let pool = getAllItems();
+      if (pool.length === 0) pool = defaultItems;
+
+      state.speakTarget = pool[Math.floor(Math.random() * pool.length)];
+      const word = state.speakTarget[state.lang] || state.speakTarget.ar;
+
+      document.getElementById('banner-title').textContent = t.sayThis(word);
+      document.getElementById('banner-actions').innerHTML = `
+        <button class="action-btn" style="background:var(--accent); color:#1e293b;" onclick="speakText('${word.replace(/'/g, "\\'")}')">
+          🔊 ${word}
+        </button>
+      `;
+
+      const area = document.getElementById('game-area');
+      area.innerHTML = `
+        <div class="speak-challenge-card" id="speak-card">
+          <div class="speak-visual" onclick="speakText('${word.replace(/'/g, "\\'")}')">
+            ${renderVisual(state.speakTarget)}
+          </div>
+          <div class="card-label" style="font-size:32px;">${word}</div>
+          <div class="heard-text" id="heard-feedback">...</div>
+          <div id="verdict-box"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <button class="action-btn" id="mic-btn" onclick="startSpeechRecognition()">
+              ${t.tapMic}
+            </button>
+            <button class="action-btn" style="background:rgba(148,163,184,0.25); color:var(--text-main); box-shadow:none;" onclick="startSpeakRound()">
+              ⏭️ التالي
+            </button>
+          </div>
+          <div class="manual-check-row">
+            <button class="check-pill-btn yes" onclick="evaluatePronunciation(true, '${word.replace(/'/g, "\\'")}')">${t.markCorrect}</button>
+            <button class="check-pill-btn no" onclick="evaluatePronunciation(false, '')">${t.markWrong}</button>
+          </div>
+        </div>
+      `;
+
+      speakText(word);
+    }
+
+    // ==========================================
+    // 8. نافذة ملف المستخدم وإضافة صوره وأسمائها
+    // ==========================================
+    function openModal() {
+      document.getElementById('input-child-name').value = state.childName;
+      document.getElementById('profile-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('profile-modal').classList.remove('open');
+    }
+
+    function compressImage(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h *= maxSize / w;
+            w = maxSize;
+          } else if (h > maxSize) {
+            w *= maxSize / h;
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 200, (dataUrl) => {
+        state.childAvatar = dataUrl;
+        localStorage.setItem('kids_avatar', dataUrl);
+        updateProfileUI();
+        playSoundEffect('pop');
+      });
+    }
+
+    function saveProfile() {
+      const nameVal = document.getElementById('input-child-name').value.trim();
+      state.childName = nameVal;
+      localStorage.setItem('kids_name', nameVal);
+      updateProfileUI();
+      playSoundEffect('success');
+      closeModal();
+      refreshMode();
+      if (nameVal) {
+        speakText(i18n[state.lang].welcomeLearn(nameVal));
+      }
+    }
+
+    function handleCustomCardPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 360, (dataUrl) => {
+        state.tempCustomImage = dataUrl;
+        document.getElementById('custom-photo-status').textContent = '✅ تم تجهيز الصورة بنجاح';
+      });
+    }
+
+    function addCustomCard() {
+      const word = document.getElementById('custom-word-input').value.trim();
+      if (!word) {
+        document.getElementById('custom-word-input').focus();
+        return;
+      }
+
+      const newItem = {
+        id: 'custom_' + Date.now(),
+        cat: 'my',
+        emoji: '🖼️',
+        image: state.tempCustomImage || '',
+        ar: word,
+        fr: word,
+        en: word
+      };
+
+      state.customItems.unshift(newItem);
+      localStorage.setItem('kids_custom_items', JSON.stringify(state.customItems));
+
+      // إعادة ضبط الحقول
+      document.getElementById('custom-word-input').value = '';
+      document.getElementById('custom-photo-status').textContent = '🖼️ اختر صورة للبطاقة';
+      state.tempCustomImage = '';
+
+      playSoundEffect('success');
+      launchConfetti();
+      closeModal();
+      setCategory('my');
+      speakText(word);
+    }
+
+    // ==========================================
+    // 9. تأثير النجوم والاحتفال (Canvas Confetti)
+    // ==========================================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 45; i++) {
+        particles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.7) * 14,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 60
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // الجاذبية
+        p.life--;
+        cCtx.fillStyle = p.color;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        cCtx.fill();
+        if (p.life <= 0) particles.splice(idx, 1);
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // بدء التشغيل عند اكتمال تحميل الصفحة
+    window.onload = function () {
+      updateProfileUI();
+      renderCategories();
+      refreshMode();
+      animateConfetti();
+    };
+  </script>
+</body>
+</html>
