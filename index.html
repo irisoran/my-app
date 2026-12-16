@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تعلم النطق والكلام للأطفال</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+        --primary: #60a5fa;
+        --accent: #fbbf24;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    header {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 8px;
+    }
+    .lang-btns button {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lang-btns button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .score {
+      background: var(--accent);
+      color: #000;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px 10px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      border: 3px solid transparent;
+    }
+    .card:active, .card.speaking {
+      transform: scale(0.95);
+      border-color: var(--accent);
+    }
+    .emoji {
+      font-size: 72px;
+      line-height: 1.2;
+      display: block;
+    }
+    .word {
+      font-size: 26px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+    .hint {
+      margin-top: 20px;
+      font-size: 18px;
+      opacity: 0.8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="lang-btns">
+      <button id="btn-ar" class="active" onclick="setLang('ar')">عربي</button>
+      <button id="btn-fr" onclick="setLang('fr')">FR</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+    <div class="score">⭐ <span id="stars">0</span></div>
+  </header>
+
+  <div class="grid" id="cards-grid"></div>
+  <div class="hint" id="hint-text">🔊 اضغط على الصورة لسماع الكلمة</div>
+
+  <script>
+    const items = [
+      { emoji: '🦁', ar: 'أَسَد', fr: 'Lion', en: 'Lion' },
+      { emoji: '🍎', ar: 'تُفَّاحَة', fr: 'Pomme', en: 'Apple' },
+      { emoji: '🐱', ar: 'قِطَّة', fr: 'Chat', en: 'Cat' },
+      { emoji: '🍌', ar: 'مَوْزَة', fr: 'Banane', en: 'Banana' },
+      { emoji: '🚗', ar: 'سَيَّارَة', fr: 'Voiture', en: 'Car' },
+      { emoji: '🌞', ar: 'شَمْس', fr: 'Soleil', en: 'Sun' }
+    ];
+
+    const uiText = {
+      ar: { dir: 'rtl', hint: '🔊 اضغط على الصورة لسماع الكلمة', voice: 'ar-SA' },
+      fr: { dir: 'ltr', hint: '🔊 Appuie sur l’image pour écouter', voice: 'fr-FR' },
+      en: { dir: 'ltr', hint: '🔊 Tap the picture to hear the word', voice: 'en-US' }
+    };
+
+    let currentLang = 'ar';
+    let stars = 0;
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.dir = uiText[lang].dir;
+      document.getElementById('hint-text').textContent = uiText[lang].hint;
+      document.querySelectorAll('.lang-btns button').forEach(b => b.classList.remove('active'));
+      document.getElementById('btn-' + lang).classList.add('active');
+      renderCards();
+    }
+
+    function speakWord(word, cardEl) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = uiText[currentLang].voice;
+      utterance.rate = 0.85; // سرعة أبطأ قليلاً لتناسب الأطفال
+      utterance.pitch = 1.1;
+
+      cardEl.classList.add('speaking');
+      utterance.onend = () => cardEl.classList.remove('speaking');
+
+      window.speechSynthesis.speak(utterance);
+      stars++;
+      document.getElementById('stars').textContent = stars;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      grid.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const word = item[currentLang];
+        card.innerHTML = `<span class="emoji">${item.emoji}</span><div class="word">${word}</div>`;
+        card.onclick = () => speakWord(word, card);
+        grid.appendChild(card);
+      });
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
