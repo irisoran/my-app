@@ -1,37 +1,48 @@
-// وحدة مستقلة لتقييم نطق الأطفال والتعرف على الكلمات الصوتية (SpeechEvaluator)
+// وحدة مستقلة لتقييم نطق الأطفال وحساب التشابه الصوتي (SpeechEvaluator)
 const SpeechEvaluator = (function () {
-  // توحيد النص العربي لتسهيل مطابقة نطق الطفل مع الكلمة المستهدفة
+  // توحيد النص العربي وإزالة التشكيل والرموز الزائدة
   function normalizeArabicText(text) {
     return (text || '')
-      .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة التشكيل والحركات
-      .replace(/[أإآ]/g, 'ا') // توحيد الهمزات على الألف
-      .replace(/ة/g, 'ه') // توحيد التاء المربوطة والهاء
-      .replace(/ى/g, 'ي') // توحيد الألف المقصورة والياء
-      .replace(/[^\u0621-\u064A\s0-9]/g, '') // إزالة الرموز غير الحروف والأرقام
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[^\u0621-\u064A\s0-9]/g, '')
       .trim()
       .toLowerCase();
   }
 
-  // حساب نسبة التشابه بين الكلمة المنطوقة والكلمة المطلوبة
+  // حساب تشابه الأحرف والكلمات بين نطق الطفل والكلمة المطلوبة
   function calculateSimilarity(spoken, target) {
     const a = normalizeArabicText(spoken);
     const b = normalizeArabicText(target);
     if (!a || !b) return 0;
     if (a === b || a.includes(b) || b.includes(a)) return 1;
 
-    const wordsA = a.split(/\s+/);
-    const wordsB = b.split(/\s+/);
-    const matched = wordsB.filter((w) => wordsA.includes(w)).length;
-    return wordsB.length > 0 ? matched / wordsB.length : 0;
+    const wordsA = a.split(/\s+/).filter(Boolean);
+    const wordsB = b.split(/\s+/).filter(Boolean);
+    if (wordsB.length === 0) return 0;
+
+    const matchedWords = wordsB.filter((w) => wordsA.includes(w)).length;
+    const wordScore = matchedWords / wordsB.length;
+
+    const charsA = new Set(a.replace(/\s+/g, '').split(''));
+    const charsB = b.replace(/\s+/g, '').split('');
+    if (charsB.length === 0) return wordScore;
+
+    const matchedChars = charsB.filter((ch) => charsA.has(ch)).length;
+    const charScore = matchedChars / charsB.length;
+
+    return Math.max(wordScore, charScore * 0.85);
   }
 
-  // بدء الاستماع عبر ميكروفون المتصفح وإرجاع النتيجة عبر callback
+  // بدء الاستماع عبر ميكروفون المتصفح وإرجاع التقييم المفصل
   function listen({ lang = 'ar-SA', targetWord = '', onStart, onResult, onError, onEnd }) {
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognitionAPI) {
       if (typeof onError === 'function') {
-        onError('unsupported', 'متصفحك لا يدعم التعرف المباشر على الصوت.');
+        onError('unsupported', 'الميكروفون غير مدعوم في هذا المتصفح.');
       }
       return null;
     }

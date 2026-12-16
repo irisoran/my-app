@@ -1,74 +1,76 @@
-// إضافة خفيفة لسماع نطق الطفل وتمييز الصح والخطأ بدقة داخل اللعبة
+// إضافة متكاملة لربط الاستماع الصوتي وتقييم نطق الطفل مع واجهة اللعبة
 (function () {
-  function norm(s) {
-    return (s || '')
-      .replace(/[\u064B-\u065F]/g, '')
-      .replace(/[أإآ]/g, 'ا')
-      .replace(/ة/g, 'ه')
-      .replace(/ى/g, 'ي')
-      .trim()
-      .toLowerCase();
+  function setMicActive(active) {
+    const btn = document.getElementById('mic-action-btn');
+    if (!btn) return;
+    btn.classList.toggle('mic-listening', Boolean(active));
   }
 
-  function showVerdict(ok, word) {
-    const box = document.getElementById('verdict-box');
-    const card = document.getElementById('speak-card');
-    if (!box || !card) return;
-    card.classList.remove('correct', 'wrong');
-    if (ok) {
-      card.classList.add('correct');
-      box.innerHTML = `<div class="verdict-badge ok">✅ نطق صحيح: ${word}</div>`;
-      if (typeof playSoundEffect === 'function') playSoundEffect('success');
-      if (typeof launchConfetti === 'function') launchConfetti();
-      if (typeof addStars === 'function') addStars(5);
-      const praise = typeof i18n !== 'undefined' && typeof getDisplayName === 'function'
-        ? i18n[state.lang].bravo(getDisplayName())
-        : 'أحسنت!';
-      document.getElementById('banner-title').textContent = `🌟 ${praise}`;
-      if (typeof speakText === 'function') speakText(praise, () => setTimeout(startSpeakRound, 800));
+  function presentEvaluationResult(result) {
+    const bridge = window.gameBridge;
+    const spokenClean = (result && result.spoken ? result.spoken : '').trim();
+    const targetWord = result && result.target ? result.target : '';
+
+    if (result && result.isCorrect) {
+      const msg = spokenClean
+        ? `نطق صحيح (${Math.round((result.score || 1) * 100)}%): "${spokenClean}"`
+        : `نطق صحيح للكلمة "${targetWord}"`;
+      if (bridge && typeof bridge.showVerdict === 'function') {
+        bridge.showVerdict(true, msg);
+      }
+      if (bridge && typeof bridge.speakArabic === 'function') {
+        bridge.speakArabic(`أحسنت يا بطل! نطق صحيح لـ ${targetWord}`);
+      }
     } else {
-      card.classList.add('wrong');
-      box.innerHTML = `<div class="verdict-badge bad">❌ نطق غير صحيح، حاول مرة أخرى</div>`;
-      if (typeof playSoundEffect === 'function') playSoundEffect('wrong');
-      if (typeof speakText === 'function') speakText(i18n[state.lang].tryAgain);
-      setTimeout(() => card.classList.remove('wrong'), 500);
+      const msg = spokenClean
+        ? `سمعت "${spokenClean}" — حاول نطق "${targetWord}" بوضوح`
+        : `لم ألتقط نطقًا واضحًا، حاول نطق "${targetWord}" مرة أخرى`;
+      if (bridge && typeof bridge.showVerdict === 'function') {
+        bridge.showVerdict(false, msg);
+      }
+      if (bridge && typeof bridge.speakArabic === 'function') {
+        bridge.speakArabic(`حاول مرة أخرى، الكلمة هي ${targetWord}`);
+      }
     }
   }
 
-  window.startSpeechRecognition = function () {
-    const t = i18n[state.lang];
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const fb = document.getElementById('heard-feedback');
-    const btn = document.getElementById('mic-btn');
-    if (!SR) {
-      if (fb) fb.textContent = t.noMicSupport;
+  window.startChildPronunciation = function (explicitTarget) {
+    const bridge = window.gameBridge;
+    const targetWord =
+      explicitTarget ||
+      (bridge && typeof bridge.getCurrentTarget === 'function' ? bridge.getCurrentTarget() : '');
+
+    if (!window.SpeechEvaluator || typeof window.SpeechEvaluator.listen !== 'function') {
+      if (bridge && typeof bridge.showVerdict === 'function') {
+        bridge.showVerdict(false, 'محرك تقييم النطق غير محمّل بعد.');
+      }
       return;
     }
-    const rec = new SR();
-    rec.lang = t.voice;
-    rec.maxAlternatives = 4;
-    if (btn) btn.classList.add('mic-listening');
-    if (fb) fb.textContent = t.listening;
 
-    rec.onresult = (e) => {
-      if (btn) btn.classList.remove('mic-listening');
-      const spoken = e.results[0][0].transcript;
-      const target = state.speakTarget[state.lang] || state.speakTarget.ar;
-      if (fb) fb.textContent = `🗣️ "${spoken}"`;
-      const ok = norm(spoken).includes(norm(target)) || norm(target).includes(norm(spoken));
-      showVerdict(ok, spoken);
-    };
-
-    rec.onerror = () => {
-      if (btn) btn.classList.remove('mic-listening');
-      if (fb) fb.textContent = t.tryAgain;
-      showVerdict(false, '');
-    };
-
-    rec.onend = () => {
-      if (btn) btn.classList.remove('mic-listening');
-    };
-
-    rec.start();
+    window.SpeechEvaluator.listen({
+      lang: 'ar-SA',
+      targetWord,
+      onStart: () => {
+        setMicActive(true);
+        if (bridge && typeof bridge.setFeedbackHtml === 'function') {
+          bridge.setFeedbackHtml(
+            `<span class="text-sky-600 dark:text-sky-300 font-black">🎙️ أستمع الآن إلى نطق "${targetWord}"...</span>`
+          );
+        }
+      },
+      onResult: (res) => {
+        setMicActive(false);
+        presentEvaluationResult(res);
+      },
+      onError: (_code, errMsg) => {
+        setMicActive(false);
+        if (bridge && typeof bridge.showVerdict === 'function') {
+          bridge.showVerdict(false, `${errMsg} — يمكنك استخدام أزرار التقييم المباشر.`);
+        }
+      },
+      onEnd: () => {
+        setMicActive(false);
+      }
+    });
   };
 })();
