@@ -1,4 +1,112 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>index</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #f0f9ff;
+      --bg-b: #fdf4ff;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #4f46e5;
+      --accent-2: #0ea5e9;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-a: #090d16;
+        --bg-b: #131b2e;
+        --card-bg: rgba(15, 23, 42, 0.84);
+        --card-border: rgba(255, 255, 255, 0.12);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent: #6366f1;
+        --accent-2: #38bdf8;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+      background: radial-gradient(circle at 15% 15%, var(--bg-a), transparent 55%),
+                  radial-gradient(circle at 85% 85%, var(--bg-b), transparent 55%),
+                  var(--bg-a);
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px -12px rgba(2, 6, 23, 0.18);
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      font-weight: 800;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.55);
+    }
+
+    #scene-host {
+      width: 100%;
+      height: 310px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #scene-host canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #draw-canvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      border-radius: 16px;
+      touch-action: none;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px dashed rgba(99, 102, 241, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #draw-canvas {
+        background: rgba(2, 6, 23, 0.75);
+      }
+    }
+
     .verdict-badge {
       display: inline-flex;
       align-items: center;
@@ -7,48 +115,489 @@
       border-radius: 999px;
       font-weight: 900;
       font-size: 13.5px;
-      margin-top: 6px;
     }
 
-    .verdict-badge.ok {
+    .verdict-ok {
       background: rgba(22, 163, 74, 0.16);
       color: #15803d;
       border: 1px solid rgba(22, 163, 74, 0.35);
     }
 
-    .verdict-badge.bad {
+    .verdict-bad {
       background: rgba(220, 38, 38, 0.14);
       color: #b91c1c;
       border: 1px solid rgba(220, 38, 38, 0.32);
     }
 
     @media (prefers-color-scheme: dark) {
-      .verdict-badge.ok { color: #4ade80; }
-      .verdict-badge.bad { color: #f87171; }
+      .verdict-ok { color: #4ade80; }
+      .verdict-bad { color: #f87171; }
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- الشريط العلوي: العنوان، النجوم، والتحكم السريع -->
+    <header class="glass-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center text-xl font-black shadow-md">
+          3D
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black leading-tight">عالم الرضع والأطفال الذكي</h1>
+          <p class="text-xs sm:text-sm" style="color: var(--text-muted)">نطق • كلام • عدّ وحساب • رسم وكتابة • ذكاء اصطناعي</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1.5 rounded-full text-sm font-black bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/35">
+          ⭐ النجوم: <span id="stars-count">0</span>
+        </span>
+        <button id="btn-scene-cycle" class="pill-btn px-3.5 py-1.5 text-xs sm:text-sm bg-slate-200/80 dark:bg-slate-800">
+          🎨 مشهد: <span id="scene-label">استوديو</span>
+        </button>
+        <button id="btn-speed-cycle" class="pill-btn px-3.5 py-1.5 text-xs sm:text-sm bg-slate-200/80 dark:bg-slate-800">
+          🗣️ سرعة: <span id="speed-label">هادئ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- تبويبات الألعاب والأنشطة -->
+    <nav class="glass-card p-2 flex flex-wrap gap-2">
+      <button data-mode="game1" class="mode-tab pill-btn tab-active px-4 py-2 text-sm flex-1 min-w-[130px]">
+        🧊 اللعبة 1: مجسمات ونطق 3D
+      </button>
+      <button data-mode="game2" class="mode-tab pill-btn px-4 py-2 text-sm flex-1 min-w-[130px]" style="color: var(--text-muted)">
+        🔢 اللعبة 2: عدّ وحساب 3D
+      </button>
+      <button data-mode="draw" class="mode-tab pill-btn px-4 py-2 text-sm flex-1 min-w-[130px]" style="color: var(--text-muted)">
+        ✏️ رسم وكتابة ذكية
+      </button>
+      <button data-mode="ai" class="mode-tab pill-btn px-4 py-2 text-sm flex-1 min-w-[130px]" style="color: var(--text-muted)">
+        🤖 معلم الذكاء الاصطناعي
+      </button>
+    </nav>
+
+    <!-- شبكة المحتوى الرئيسية -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- العمود الأيمن: المسرح ثلاثي الأبعاد والاختيارات السريعة -->
+      <section class="lg:col-span-7 glass-card p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="headline-text" class="text-lg sm:text-xl font-black">🚀 صاروخ — صـا - روخ</div>
+            <div id="sub-text" class="text-xs sm:text-sm" style="color: var(--text-muted)">اسحب المجسم لتدويره بحرية، واضغط على النطق أو الميكروفون للتفاعل.</div>
+          </div>
+          <button id="btn-speak-now" class="pill-btn px-4 py-2 text-sm bg-indigo-600 text-white shadow">
+            🔊 انطق الآن
+          </button>
+        </div>
+
+        <!-- مسرح Three.js ثلاثي الأبعاد -->
+        <div id="scene-host" class="bg-slate-900/5 dark:bg-slate-950/60 border border-slate-300/40 dark:border-slate-700/60"></div>
+
+        <!-- شريط اختيار المجسمات -->
+        <div>
+          <div class="text-xs font-extrabold mb-1.5" style="color: var(--text-muted)">اختر مجسمًا ثلاثي الأبعاد:</div>
+          <div id="objects-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- شريط اختيار الأرقام (للعبة العدّ والحساب) -->
+        <div>
+          <div class="text-xs font-extrabold mb-1.5" style="color: var(--text-muted)">اختر عدد المجسمات (1 إلى 8):</div>
+          <div id="numbers-picker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- أزرار التفاعل حسب الوضع الحالي -->
+        <div id="action-bar" class="flex flex-wrap gap-2 pt-1"></div>
+
+        <!-- منطقة النتيجة والتقييم الفوري -->
+        <div id="feedback-area" class="min-h-[34px] flex flex-wrap items-center gap-2 text-sm font-bold"></div>
+      </section>
+
+      <!-- العمود الأيسر: لوحة الرسم/الكتابة أو معلم الذكاء الاصطناعي أو ملخص الأنشطة -->
+      <section class="lg:col-span-5 glass-card p-4 flex flex-col justify-between space-y-4">
+        <!-- قسم الرسم والكتابة التفاعلية -->
+        <div id="panel-draw" class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-black">✏️ لوحة الرسم والكتابة</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="pen-thin" class="pill-btn px-2.5 py-1 text-xs bg-slate-200 dark:bg-slate-800">رفيع</button>
+              <button id="pen-thick" class="pill-btn px-2.5 py-1 text-xs bg-indigo-600 text-white">عريض</button>
+              <button id="btn-clear-draw" class="pill-btn px-3 py-1 text-xs bg-rose-500 text-white">مسح</button>
+            </div>
+          </div>
+
+          <!-- اختيار لون القلم -->
+          <div id="color-picker" class="flex flex-wrap items-center gap-2"></div>
+
+          <!-- حروف وأرقام إرشادية للكتابة -->
+          <div id="trace-picker" class="flex flex-wrap gap-1.5"></div>
+
+          <canvas id="draw-canvas"></canvas>
+          <div id="draw-hint" class="text-xs font-bold" style="color: var(--text-muted)">
+            ارسم أو تتبع الحرف/الرقم بإصبعك أو القلم ثم اضغط "تقييم الرسم".
+          </div>
+          <button id="btn-check-draw" class="pill-btn w-full py-2.5 text-sm bg-emerald-600 text-white shadow">
+            ✨ تقييم الرسم والكتابة
+          </button>
+        </div>
+
+        <!-- قسم معلم الذكاء الاصطناعي (يظهر عند اختيار تبويب الذكاء الاصطناعي أو أسفل اللوحة) -->
+        <div id="panel-ai" class="space-y-2.5 border-t pt-3" style="border-color: var(--card-border)">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-black">🤖 مساعد الذكاء الاصطناعي للطفل</h2>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300">ذكي وفوري</span>
+          </div>
+
+          <div id="ai-quick-prompts" class="flex flex-wrap gap-1.5"></div>
+
+          <div id="ai-log" class="max-h-40 overflow-y-auto space-y-2 p-2.5 rounded-2xl bg-slate-500/5 text-xs sm:text-sm">
+            <div class="p-2 rounded-xl bg-indigo-500/10 font-bold">
+              مرحبًا يا بطل! اختر مجسمًا أو رقمًا، أو اسألني عن أي كلمة أو لون أو رقم لأشرحه لك وأنطقه بصوت واضح.
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="ai-input" type="text" placeholder="اكتب سؤالًا أو كلمة للطفل (مثال: لماذا السماء زرقاء؟)"
+                   class="flex-1 px-3.5 py-2 rounded-full text-sm bg-white/80 dark:bg-slate-900/80 border border-slate-300/60 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btn-ai-send" class="pill-btn px-4 py-2 text-sm bg-indigo-600 text-white">إرسال</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // بيانات المجسمات ثلاثية الأبعاد والأنشطة التعليمية
+    // =========================================================================
+    const OBJECTS_3D = [
+      { id: 'rocket', nameAr: 'صاروخ', syllables: 'صـا - روخ', emoji: '🚀', color: 0xef4444, accent: 0xfacc15, freq: 523.25, desc: 'الصاروخ يطير عاليًا نحو الفضاء والنجوم.' },
+      { id: 'bear', nameAr: 'دب لطيف', syllables: 'دُبّ لـَطيـف', emoji: '🧸', color: 0xb45309, accent: 0xfde68a, freq: 392.00, desc: 'الدب اللطيف يحب اللعب والعناق الدافئ.' },
+      { id: 'apple', nameAr: 'تفاحة', syllables: 'تُـفّـا - حَـة', emoji: '🍎', color: 0xe11d48, accent: 0x22c55e, freq: 587.33, desc: 'التفاحة فاكهة لذيذة ومفيدة للجسم.' },
+      { id: 'sun', nameAr: 'شمس', syllables: 'شَـمْـس', emoji: '☀️', color: 0xf59e0b, accent: 0xfef08a, freq: 659.25, desc: 'الشمس تمنحنا النور والدفء في الصباح.' },
+      { id: 'tree', nameAr: 'شجرة', syllables: 'شَـجَـرَة', emoji: '🌳', color: 0x16a34a, accent: 0x854d0e, freq: 440.00, desc: 'الشجرة الخضراء تعطي الظل والهواء النقي.' },
+      { id: 'crown', nameAr: 'تاج', syllables: 'تـاج', emoji: '👑', color: 0xeab308, accent: 0x38bdf8, freq: 698.46, desc: 'التاج رمز التميز والنجاح لكل طفل مجتهد.' }
+    ];
+
+    const SCENES_PRESETS = [
+      { id: 'studio', label: 'استوديو', bg: 0x0f172a, keyLight: 0xffffff, rimLight: 0x38bdf8 },
+      { id: 'space', label: 'فضاء', bg: 0x090b1e, keyLight: 0xfef08a, rimLight: 0xa855f7 },
+      { id: 'garden', label: 'حديقة', bg: 0x0b251c, keyLight: 0xfffbeb, rimLight: 0x4ade80 },
+      { id: 'sunset', label: 'غروب', bg: 0x2a121b, keyLight: 0xfdba74, rimLight: 0xf43f5e }
+    ];
+
+    const SPEECH_RATES = [
+      { label: 'هادئ', rate: 0.75 },
+      { label: 'طبيعي', rate: 1.0 },
+      { label: 'نشيط', rate: 1.22 }
+    ];
+
+    const PEN_COLORS = [
+      { name: 'أزرق', hex: '#2563eb' },
+      { name: 'أحمر', hex: '#dc2626' },
+      { name: 'أخضر', hex: '#16a34a' },
+      { name: 'بنفسجي', hex: '#7c3aed' },
+      { name: 'برتقالي', hex: '#ea580c' }
+    ];
+
+    const TRACE_ITEMS = ['أ', 'ب', 'ت', 'س', 'م', '١', '٢', '٣', '٥'];
+
+    // =========================================================================
+    // حالة التطبيق العامة
+    // =========================================================================
+    const state = {
+      mode: 'game1',
+      stars: 0,
+      activeObj: OBJECTS_3D[0],
+      countNum: 3,
+      targetMathNum: 3,
+      sceneIdx: 0,
+      speedIdx: 1,
+      penColor: PEN_COLORS[0].hex,
+      penWidth: 6,
+      traceChar: TRACE_ITEMS[0],
+      hasDrawn: false,
+      pulseScale: 1
+    };
+
+    let audioCtx = null;
+
+    function playTone(freq = 523.25, duration = 0.22) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    .stage-panel {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-<!-- ... existing code ... -->
     function speakArabic(text) {
       try {
         if (!('speechSynthesis' in window) || !text) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ar-SA';
-        utter.rate = voiceRate;
+        utter.rate = SPEECH_RATES[state.speedIdx].rate;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
 
+    function addStars(n = 1) {
+      state.stars += n;
+      const el = document.getElementById('stars-count');
+      if (el) el.textContent = String(state.stars);
+    }
+
+    function setFeedbackHtml(html) {
+      const box = document.getElementById('feedback-area');
+      if (box) box.innerHTML = html;
+    }
+
+    function showVerdict(ok, message) {
+      if (ok) {
+        playTone(784, 0.25);
+        addStars(2);
+        setFeedbackHtml(`<span class="verdict-badge verdict-ok">✅ ${message}</span>`);
+      } else {
+        playTone(230, 0.25);
+        setFeedbackHtml(`<span class="verdict-badge verdict-bad">❌ ${message}</span>`);
+      }
+    }
+
+    // =========================================================================
+    // مشهد Three.js ثلاثي الأبعاد التفاعلي
+    // =========================================================================
+    let scene, camera, renderer, rootGroup;
+    let isDragging = false;
+    let prevX = 0, prevY = 0;
+
+    function buildSingle3DModel(obj) {
+      const group = new THREE.Group();
+      const mainMat = new THREE.MeshStandardMaterial({
+        color: obj.color,
+        roughness: 0.35,
+        metalness: 0.15
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: obj.accent,
+        roughness: 0.3,
+        metalness: 0.2
+      });
+
+      if (obj.id === 'rocket') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 2.3, 28), mainMat);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 28), accentMat);
+        nose.position.y = 1.7;
+        const win = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.1, metalness: 0.4 })
+        );
+        win.position.set(0, 0.35, 0.68);
+        group.add(body, nose, win);
+
+        for (let i = 0; i < 3; i++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.55), accentMat);
+          const angle = (i * Math.PI * 2) / 3;
+          fin.position.set(Math.cos(angle) * 0.85, -0.75, Math.sin(angle) * 0.85);
+          fin.rotation.y = -angle;
+          group.add(fin);
+        }
+      } else if (obj.id === 'bear') {
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 28), mainMat);
+        head.position.y = 0.25;
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 20), accentMat);
+        snout.position.set(0, 0.05, 1.0);
+        group.add(head, snout);
+
+        [-0.85, 0.85].forEach((xPos) => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.38, 20, 20), mainMat);
+          ear.position.set(xPos, 1.25, 0.05);
+          group.add(ear);
+        });
+
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+        [-0.4, 0.4].forEach((xPos) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), eyeMat);
+          eye.position.set(xPos, 0.42, 1.05);
+          group.add(eye);
+        });
+      } else if (obj.id === 'apple') {
+        const fruit = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 32), mainMat);
+        fruit.scale.set(1.08, 0.98, 1.08);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.55, 14), accentMat);
+        stem.position.set(0, 1.32, 0);
+        const leaf = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.12, 0.3),
+          new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.4 })
+        );
+        leaf.position.set(0.35, 1.38, 0);
+        leaf.rotation.z = -0.35;
+        group.add(fruit, stem, leaf);
+      } else if (obj.id === 'sun') {
+        const core = new THREE.Mesh(new THREE.SphereGeometry(1.1, 32, 32), mainMat);
+        group.add(core);
+        for (let i = 0; i < 8; i++) {
+          const ray = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.75, 12), accentMat);
+          const ang = (i * Math.PI * 2) / 8;
+          ray.position.set(Math.cos(ang) * 1.65, Math.sin(ang) * 1.65, 0);
+          ray.rotation.z = ang - Math.PI / 2;
+          group.add(ray);
+        }
+      } else if (obj.id === 'tree') {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 1.3, 18), accentMat);
+        trunk.position.y = -0.85;
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 24), mainMat);
+        c1.position.set(0, 0.35, 0);
+        const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 24), mainMat);
+        c2.position.set(-0.65, 0.1, 0.25);
+        const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 24), mainMat);
+        c3.position.set(0.65, 0.1, -0.2);
+        group.add(trunk, c1, c2, c3);
+      } else {
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.0, 0.85, 28), mainMat);
+        group.add(base);
+        for (let i = 0; i < 5; i++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.75, 14), accentMat);
+          const ang = (i * Math.PI * 2) / 5;
+          spike.position.set(Math.cos(ang) * 0.95, 0.75, Math.sin(ang) * 0.95);
+          group.add(spike);
+        }
+      }
+
+      return group;
+    }
+
+    function render3DScene() {
+      if (!rootGroup) return;
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+
+      if (state.mode === 'game2') {
+        const count = state.countNum;
+        const cols = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(count))));
+        const rows = Math.ceil(count / cols);
+        const spacingX = 2.3;
+        const spacingY = 2.1;
+
+        for (let i = 0; i < count; i++) {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const item = buildSingle3DModel(state.activeObj);
+          item.scale.setScalar(0.55);
+          const x = (c - (cols - 1) / 2) * spacingX;
+          const y = ((rows - 1) / 2 - r) * spacingY;
+          item.position.set(x, y, 0);
+          rootGroup.add(item);
+        }
+      } else {
+        const single = buildSingle3DModel(state.activeObj);
+        single.scale.setScalar(0.95);
+        rootGroup.add(single);
+      }
+    }
+
+    function applyScenePreset() {
+      const preset = SCENES_PRESETS[state.sceneIdx];
+      if (scene) {
+        scene.background = new THREE.Color(preset.bg);
+      }
+      const lbl = document.getElementById('scene-label');
+      if (lbl) lbl.textContent = preset.label;
+    }
+
+    function initThree() {
+      const host = document.getElementById('scene-host');
+      if (!host || typeof THREE === 'undefined') return;
+
+      const w = host.clientWidth || 480;
+      const h = host.clientHeight || 310;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 0.4, 7.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      host.innerHTML = '';
+      host.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(4, 6, 5);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+      rimLight.position.set(-5, -2, -4);
+      scene.add(ambient, keyLight, rimLight);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      applyScenePreset();
+      render3DScene();
+
+      // تحريك حر بالماوس واللمس
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || !rootGroup) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        rootGroup.rotation.y += dx * 0.012;
+        rootGroup.rotation.x = Math.max(-1.1, Math.min(1.1, rootGroup.rotation.x + dy * 0.012));
+      });
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      window.addEventListener('resize', () => {
+        if (!host || !renderer || !camera) return;
+        const nw = host.clientWidth || 480;
+        const nh = host.clientHeight || 310;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+      });
+    }
+
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+      if (rootGroup) {
+        if (!isDragging) {
+          rootGroup.rotation.y += 0.008;
+        }
+        state.pulseScale += (1 - state.pulseScale) * 0.1;
+        rootGroup.scale.setScalar(state.pulseScale);
+      }
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // =========================================================================
+    // النطق والتعرف الصوتي على كلام الطفل
+    // =========================================================================
     function normalizeArabic(str) {
       return (str || '')
-        .replace(/[\u064B-\u065F]/g, '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
         .replace(/[أإآ]/g, 'ا')
         .replace(/ة/g, 'ه')
         .replace(/ى/g, 'ي')
@@ -56,87 +605,382 @@
         .toLowerCase();
     }
 
-    function showSpeechVerdict(isCorrect, spokenText) {
-      const sub = document.getElementById('sub-feedback');
-      const target = speakGoal || activeObj.nameAr;
-      if (!sub) return;
-      if (isCorrect) {
-        sub.innerHTML = `<div class="verdict-badge ok">✅ نطق ممتاز: "${spokenText}"</div>`;
-        playTone(784, 0.28);
-        addStars(2);
-        speakArabic(`أحسنت! نطق صحيح لكلمة ${target}`);
-      } else {
-        sub.innerHTML = `<div class="verdict-badge bad">❌ حاول مرة أخرى${spokenText ? ` — سمعت: "${spokenText}"` : ''}</div>`;
-        playTone(220, 0.25);
-        speakArabic(`حاول مرة أخرى، الكلمة هي ${target}`);
-      }
-    }
-
-    function listenToChildSpeech() {
+    function listenToSpeech() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const sub = document.getElementById('sub-feedback');
       if (!SR) {
-        if (sub) sub.textContent = '🎤 الميكروفون غير مدعوم في هذا المتصفح، يمكنك استخدام زر نطق أو تقييم.';
+        showVerdict(false, 'الميكروفون غير مدعوم في هذا المتصفح، جرّب أزرار الاختيار.');
         return;
       }
       try {
         const rec = new SR();
         rec.lang = 'ar-SA';
         rec.maxAlternatives = 3;
-        if (sub) sub.textContent = '🎙️ أستمع الآن إلى نطقك...';
+        setFeedbackHtml('<span class="text-indigo-600 dark:text-indigo-300 font-black">🎙️ أستمع الآن إلى صوتك...</span>');
         rec.onresult = (event) => {
-          const spoken = event.results?.[0]?.[0]?.transcript || '';
-          const target = speakGoal || activeObj.nameAr;
+          const spoken = event?.results?.[0]?.[0]?.transcript || '';
+          const target = state.mode === 'game2' ? String(state.targetMathNum) : state.activeObj.nameAr;
           const ok =
             normalizeArabic(spoken).includes(normalizeArabic(target)) ||
             normalizeArabic(target).includes(normalizeArabic(spoken));
-          showSpeechVerdict(ok, spoken);
+          if (ok) {
+            showVerdict(true, `نطق صحيح: "${spoken}"`);
+            speakArabic(`أحسنت يا بطل! ${target}`);
+          } else {
+            showVerdict(false, `حاول مرة أخرى${spoken ? ` — سمعت: "${spoken}"` : ''}`);
+            speakArabic(`حاول مرة أخرى، الكلمة هي ${target}`);
+          }
         };
         rec.onerror = () => {
-          showSpeechVerdict(false, '');
+          showVerdict(false, 'لم أتمكن من سماع الصوت بوضوح، حاول مجددًا.');
         };
         rec.start();
       } catch (e) {
-        showSpeechVerdict(false, '');
+        showVerdict(false, 'تعذر تشغيل الميكروفون.');
       }
     }
-<!-- ... existing code ... -->
-    function renderActionsForMode(mode) {
-      const box = document.getElementById('action-buttons');
-      box.innerHTML = '';
 
-      const addBtn = (label, fn, extraClass = '') => {
-        const b = document.createElement('button');
-        b.className = `act-btn ${extraClass}`;
-        b.textContent = label;
-        b.onclick = fn;
-        box.appendChild(b);
+    // =========================================================================
+    // لوحة الرسم والكتابة التفاعلية
+    // =========================================================================
+    let drawCanvas, drawCtx, drawing = false;
+
+    function drawGuideChar() {
+      if (!drawCtx || !drawCanvas) return;
+      drawCtx.save();
+      drawCtx.font = '900 110px Cairo, sans-serif';
+      drawCtx.textAlign = 'center';
+      drawCtx.textBaseline = 'middle';
+      drawCtx.fillStyle = 'rgba(99, 102, 241, 0.14)';
+      drawCtx.fillText(state.traceChar, drawCanvas.width / 2, drawCanvas.height / 2 + 6);
+      drawCtx.restore();
+    }
+
+    function clearDrawBoard() {
+      if (!drawCtx || !drawCanvas) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      state.hasDrawn = false;
+      drawGuideChar();
+    }
+
+    function initDrawBoard() {
+      drawCanvas = document.getElementById('draw-canvas');
+      if (!drawCanvas) return;
+      drawCtx = drawCanvas.getContext('2d');
+
+      const resizeCanvas = () => {
+        const rect = drawCanvas.getBoundingClientRect();
+        drawCanvas.width = rect.width || 360;
+        drawCanvas.height = rect.height || 230;
+        clearDrawBoard();
+      };
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const getPos = (e) => {
+        const r = drawCanvas.getBoundingClientRect();
+        const clientX = e.touches?.[0]?.clientX ?? e.clientX;
+        const clientY = e.touches?.[0]?.clientY ?? e.clientY;
+        return {
+          x: ((clientX - r.left) / r.width) * drawCanvas.width,
+          y: ((clientY - r.top) / r.height) * drawCanvas.height
+        };
       };
 
-      if (mode === 'speech') {
-        addBtn('🔊 اسمع الكلمة', () => {
-          pulseScale = 1.22;
-          playTone(activeObj.freq, 0.25);
-          speakArabic(`${activeObj.nameAr}. ${activeObj.syllables}. ${activeObj.desc}`);
+      const start = (e) => {
+        drawing = true;
+        state.hasDrawn = true;
+        const p = getPos(e);
+        drawCtx.beginPath();
+        drawCtx.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawCtx.strokeStyle = state.penColor;
+        drawCtx.lineWidth = state.penWidth;
+        drawCtx.lineTo(p.x, p.y);
+        drawCtx.stroke();
+      };
+
+      const end = () => {
+        drawing = false;
+      };
+
+      drawCanvas.addEventListener('pointerdown', start);
+      drawCanvas.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+    }
+
+    // =========================================================================
+    // مساعد الذكاء الاصطناعي التفاعلي
+    // =========================================================================
+    function appendAiMessage(sender, text) {
+      const log = document.getElementById('ai-log');
+      if (!log) return;
+      const div = document.createElement('div');
+      div.className = sender === 'user'
+        ? 'p-2 rounded-xl bg-sky-500/15 font-bold text-right'
+        : 'p-2.5 rounded-xl bg-indigo-500/12 font-semibold';
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function answerAiPrompt(rawQuestion) {
+      const q = (rawQuestion || '').trim();
+      if (!q) return;
+      appendAiMessage('user', `🧒 ${q}`);
+
+      let reply = '';
+      if (q.includes('رقم') || q.includes('عد') || q.includes('حساب')) {
+        reply = `لنعد معًا: الآن لدينا ${state.countNum} من "${state.activeObj.nameAr}". إذا أضفنا واحدًا يصبح العدد ${state.countNum + 1}!`;
+      } else if (q.includes('لون') || q.includes('سماء') || q.includes('شمس')) {
+        reply = `الألوان تجعل عالمنا جميلًا! "${state.activeObj.nameAr}" له لون مميز، والشمس تضيء نهارنا بنور ذهبي دافئ.`;
+      } else if (q.includes('نطق') || q.includes('كلمة') || q.includes('حرف')) {
+        reply = `انطق بوضوح معي: ${state.activeObj.nameAr} (${state.activeObj.syllables}). ${state.activeObj.desc}`;
+      } else {
+        reply = `إجابة ذكية لبطلنا الصغير: اخترنا لك مجسم "${state.activeObj.nameAr}" (${state.activeObj.syllables}). جرّب تدويره أو نطقه أو رسمه الآن!`;
+      }
+
+      appendAiMessage('ai', `🤖 ${reply}`);
+      speakArabic(reply);
+    }
+
+    // =========================================================================
+    // بناء الواجهات والاختيارات وتحديث الحالات
+    // =========================================================================
+    function syncHeadlineAndActions() {
+      const hEl = document.getElementById('headline-text');
+      const sEl = document.getElementById('sub-text');
+      const bar = document.getElementById('action-bar');
+      if (!hEl || !sEl || !bar) return;
+
+      bar.innerHTML = '';
+      const addActionBtn = (label, cls, fn) => {
+        const b = document.createElement('button');
+        b.className = `pill-btn px-4 py-2 text-xs sm:text-sm ${cls}`;
+        b.textContent = label;
+        b.onclick = fn;
+        bar.appendChild(b);
+      };
+
+      if (state.mode === 'game2') {
+        hEl.textContent = `🔢 عدّ وحساب 3D — كم عدد "${state.activeObj.nameAr}"؟`;
+        sEl.textContent = `انظر إلى المجسمات الثلاثية الأبعاد وعدّها من 1 إلى ${state.countNum}، ثم اختر الرقم الصحيح.`;
+        addActionBtn('🎙️ انطق العدد', listenToSpeech, 'bg-sky-600 text-white');
+        addActionBtn(`✅ تأكيد العدد (${state.targetMathNum})`, () => {
+          const ok = state.targetMathNum === state.countNum;
+          showVerdict(
+            ok,
+            ok
+              ? `ممتاز! العدد الصحيح هو ${state.countNum}`
+              : `المعروض أمامك ${state.countNum} وليس ${state.targetMathNum}، حاول مرة أخرى`
+          );
+          speakArabic(ok ? `ممتاز! العدد هو ${state.countNum}` : `حاول مرة أخرى، العدد هو ${state.countNum}`);
+        }, 'bg-emerald-600 text-white');
+        addActionBtn('🎲 جولة عدّ جديدة', () => {
+          state.countNum = Math.floor(Math.random() * 8) + 1;
+          state.targetMathNum = state.countNum;
+          render3DScene();
+          renderPickers();
+          syncHeadlineAndActions();
+          speakArabic(`كم عدد المجسمات الآن؟`);
+        }, 'bg-amber-500 text-slate-950');
+      } else {
+        hEl.textContent = `${state.activeObj.emoji} ${state.activeObj.nameAr} — (${state.activeObj.syllables})`;
+        sEl.textContent = state.activeObj.desc;
+        addActionBtn('🎙️ استمع لنطقي', listenToSpeech, 'bg-sky-600 text-white');
+        addActionBtn('✅ نطق صحيح', () => {
+          state.pulseScale = 1.24;
+          showVerdict(true, `أحسنت! نطقت "${state.activeObj.nameAr}" بشكل صحيح`);
+          speakArabic(`أحسنت يا بطل! ${state.activeObj.nameAr}`);
+        }, 'bg-emerald-600 text-white');
+        addActionBtn('➡️ مجسم تالٍ', () => {
+          const nextIdx = (OBJECTS_3D.findIndex((o) => o.id === state.activeObj.id) + 1) % OBJECTS_3D.length;
+          state.activeObj = OBJECTS_3D[nextIdx];
+          state.pulseScale = 1.2;
+          playTone(state.activeObj.freq, 0.22);
+          render3DScene();
+          renderPickers();
+          syncHeadlineAndActions();
+          speakArabic(state.activeObj.nameAr);
+        }, 'bg-slate-200 dark:bg-slate-800');
+      }
+    }
+
+    function renderPickers() {
+      const objBox = document.getElementById('objects-picker');
+      if (objBox) {
+        objBox.innerHTML = '';
+        OBJECTS_3D.forEach((item) => {
+          const btn = document.createElement('button');
+          const active = item.id === state.activeObj.id;
+          btn.className = `pill-btn px-3 py-1.5 text-xs sm:text-sm ${
+            active ? 'bg-indigo-600 text-white shadow' : 'bg-slate-200/80 dark:bg-slate-800/90'
+          }`;
+          btn.textContent = `${item.emoji} ${item.nameAr}`;
+          btn.onclick = () => {
+            state.activeObj = item;
+            state.pulseScale = 1.22;
+            playTone(item.freq, 0.22);
+            render3DScene();
+            renderPickers();
+            syncHeadlineAndActions();
+            speakArabic(`${item.nameAr}. ${item.desc}`);
+          };
+          objBox.appendChild(btn);
         });
-        addBtn('🎙️ استمع لنطقي', listenToChildSpeech, 'secondary');
-        addBtn('✅ نطق صحيح', () => {
-          playTone(784, 0.28);
-          addStars(2);
-          document.getElementById('sub-feedback').innerHTML = `<div class="verdict-badge ok">✅ أحسنت! نطق صحيح</div>`;
-          speakArabic(`أحسنت يا بطل! كلمة ${activeObj.nameAr} صحيحة`);
-        }, 'success');
-        addBtn('➡️ مجسم جديد', () => {
-          const idx = (objects3D.findIndex(o => o.id === activeObj.id) + 1) % objects3D.length;
-          activeObj = objects3D[idx];
-          countObj = activeObj;
-          speakGoal = activeObj.nameAr;
-          resetMessages();
-          renderSingle3D(activeObj);
-          renderPickerBars();
-          document.getElementById('headline-prompt').textContent = `${activeObj.emoji} ${activeObj.nameAr} — (${activeObj.syllables})`;
-          document.getElementById('sub-feedback').textContent = activeObj.desc;
-          speakArabic(activeObj.nameAr);
-        }, 'secondary');
-      } else if (mode === 'math') {
-<!-- ... existing code ... -->
+      }
+
+      const numBox = document.getElementById('numbers-picker');
+      if (numBox) {
+        numBox.innerHTML = '';
+        for (let n = 1; n <= 8; n++) {
+          const btn = document.createElement('button');
+          const active = state.mode === 'game2' ? state.targetMathNum === n : state.countNum === n;
+          btn.className = `pill-btn w-9 h-9 text-sm ${
+            active ? 'bg-sky-600 text-white shadow' : 'bg-slate-200/80 dark:bg-slate-800/90'
+          }`;
+          btn.textContent = String(n);
+          btn.onclick = () => {
+            state.countNum = n;
+            state.targetMathNum = n;
+            playTone(340 + n * 45, 0.18);
+            render3DScene();
+            renderPickers();
+            syncHeadlineAndActions();
+            speakArabic(`الرقم ${n}`);
+          };
+          numBox.appendChild(btn);
+        }
+      }
+
+      const colorBox = document.getElementById('color-picker');
+      if (colorBox) {
+        colorBox.innerHTML = '';
+        PEN_COLORS.forEach((c) => {
+          const b = document.createElement('button');
+          const sel = state.penColor === c.hex;
+          b.className = `pill-btn px-2.5 py-1 text-xs flex items-center gap-1.5 border ${
+            sel ? 'ring-2 ring-indigo-500 border-transparent bg-white dark:bg-slate-800' : 'border-slate-300/60 dark:border-slate-700'
+          }`;
+          b.innerHTML = `<span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${c.hex}"></span>${c.name}`;
+          b.onclick = () => {
+            state.penColor = c.hex;
+            renderPickers();
+          };
+          colorBox.appendChild(b);
+        });
+      }
+
+      const traceBox = document.getElementById('trace-picker');
+      if (traceBox) {
+        traceBox.innerHTML = '';
+        TRACE_ITEMS.forEach((ch) => {
+          const b = document.createElement('button');
+          const sel = state.traceChar === ch;
+          b.className = `pill-btn w-8 h-8 text-xs font-black ${
+            sel ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800'
+          }`;
+          b.textContent = ch;
+          b.onclick = () => {
+            state.traceChar = ch;
+            clearDrawBoard();
+            renderPickers();
+            speakArabic(`اكتب ${ch}`);
+          };
+          traceBox.appendChild(b);
+        });
+      }
+
+      const aiQuick = document.getElementById('ai-quick-prompts');
+      if (aiQuick) {
+        aiQuick.innerHTML = '';
+        const prompts = ['علّمني نطق الكلمة', 'ساعدني في العدّ', 'أخبرني عن الألوان'];
+        prompts.forEach((p) => {
+          const b = document.createElement('button');
+          b.className = 'pill-btn px-2.5 py-1 text-xs bg-indigo-500/15 text-indigo-700 dark:text-indigo-300';
+          b.textContent = p;
+          b.onclick = () => answerAiPrompt(p);
+          aiQuick.appendChild(b);
+        });
+      }
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mode = tab.dataset.mode || 'game1';
+          document.querySelectorAll('.mode-tab').forEach((t) => {
+            const isCurr = t.dataset.mode === state.mode;
+            t.classList.toggle('tab-active', isCurr);
+            t.style.color = isCurr ? '#ffffff' : 'var(--text-muted)';
+          });
+          render3DScene();
+          renderPickers();
+          syncHeadlineAndActions();
+        });
+      });
+
+      document.getElementById('btn-speak-now')?.addEventListener('click', () => {
+        state.pulseScale = 1.22;
+        playTone(state.activeObj.freq, 0.24);
+        speakArabic(`${state.activeObj.nameAr}. ${state.activeObj.desc}`);
+      });
+
+      document.getElementById('btn-scene-cycle')?.addEventListener('click', () => {
+        state.sceneIdx = (state.sceneIdx + 1) % SCENES_PRESETS.length;
+        applyScenePreset();
+      });
+
+      document.getElementById('btn-speed-cycle')?.addEventListener('click', () => {
+        state.speedIdx = (state.speedIdx + 1) % SPEECH_RATES.length;
+        const spLbl = document.getElementById('speed-label');
+        if (spLbl) spLbl.textContent = SPEECH_RATES[state.speedIdx].label;
+      });
+
+      document.getElementById('pen-thin')?.addEventListener('click', () => {
+        state.penWidth = 3.5;
+      });
+      document.getElementById('pen-thick')?.addEventListener('click', () => {
+        state.penWidth = 9;
+      });
+      document.getElementById('btn-clear-draw')?.addEventListener('click', clearDrawBoard);
+      document.getElementById('btn-check-draw')?.addEventListener('click', () => {
+        if (!state.hasDrawn) {
+          showVerdict(false, `ارسم أو تتبع "${state.traceChar}" أولًا على اللوحة`);
+          return;
+        }
+        showVerdict(true, `رائع جدًا! رسم وكتابة جميلة للحرف/الرقم "${state.traceChar}"`);
+        speakArabic(`ممتاز يا بطل! رسم جميل للحرف ${state.traceChar}`);
+      });
+
+      document.getElementById('btn-ai-send')?.addEventListener('click', () => {
+        const inp = document.getElementById('ai-input');
+        if (!inp || !inp.value.trim()) return;
+        const val = inp.value;
+        inp.value = '';
+        answerAiPrompt(val);
+      });
+
+      document.getElementById('ai-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          document.getElementById('btn-ai-send')?.click();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initThree();
+      initDrawBoard();
+      renderPickers();
+      syncHeadlineAndActions();
+      bindEvents();
+      animateLoop();
+    });
+  </script>
+</body>
+</html>
